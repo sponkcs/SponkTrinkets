@@ -1,0 +1,21 @@
+name: SponkTrinkets
+version: ${version}
+main: dev.sponk.trinkets.SponkTrinkets
+api-version: '26.2'
+description: Smokeables and other trinkets.
+author: Sponk
+
+commands:
+  sponktrinkets:
+    description: SponkTrinkets commands.
+    usage: /sponktrinkets <help|list|give|reload|pack>
+
+permissions:
+  sponktrinkets.use:
+    description: Use /sponktrinkets help and list.
+    default: true
+  sponktrinkets.admin:
+    description: Give items and reload the config.
+    default: op
+    children:
+      sponktrinkets.use: true

@@ -1,0 +1,40 @@
+package dev.sponk.trinkets;
+
+import dev.sponk.trinkets.items.Brand;
+import org.bukkit.configuration.file.FileConfiguration;
+
+import java.util.HashMap;
+import java.util.Map;
+
+public record Settings(
+        double totalDrawSeconds,
+        double maxDragSeconds,
+        int dragCooldownTicks,
+        double idleBurnPerSecond,
+        Map<String, Integer> packSizes,
+        int lighterLightLevel,
+        int flipTicks,
+        int spinTicks
+) {
+    public static Settings load(FileConfiguration c) {
+        Map<String, Integer> sizes = new HashMap<>();
+        for (Brand brand : Brand.ALL.values()) {
+            sizes.put(brand.id(), Math.max(1, Math.min(99, c.getInt("pack-sizes." + brand.id(), brand.defaultPackSize()))));
+        }
+        return new Settings(
+                Math.max(1.0, c.getDouble("smoking.total-draw-seconds", 20.0)),
+                Math.max(0.5, c.getDouble("smoking.max-drag-seconds", 3.0)),
+                Math.max(0, c.getInt("smoking.drag-cooldown-ticks", 20)),
+                Math.max(0.0, c.getDouble("smoking.idle-burn-per-second", 0.1)),
+                Map.copyOf(sizes),
+                Math.max(0, Math.min(15, c.getInt("lighter.light-level", 12))),
+                Math.max(4, c.getInt("lighter.flip-ticks", 16)),
+                Math.max(4, c.getInt("lighter.spin-ticks", 14))
+        );
+    }
+
+    /** Cigarettes in a fresh pack of this brand. */
+    public int packSize(Brand brand) {
+        return packSizes.getOrDefault(brand.id(), brand.defaultPackSize());
+    }
+}

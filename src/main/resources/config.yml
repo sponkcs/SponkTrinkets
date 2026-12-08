@@ -1,0 +1,31 @@
+# SponkTrinkets configuration
+
+smoking:
+  # Seconds of drawing (holding right-click) it takes to smoke a cigarette down to the butt.
+  total-draw-seconds: 20.0
+  # Longest single drag, in seconds. The drag ends on its own after this and you exhale.
+  max-drag-seconds: 3.0
+  # Pause between drags, in ticks (20 ticks = 1 second).
+  drag-cooldown-ticks: 20
+  # How much a lit cigarette burns by itself per second while held in a hand (not drawing).
+  idle-burn-per-second: 0.1
+
+lighter:
+  # Light level (0-15) around a player holding a lit lighter. 0 turns the moving light off.
+  light-level: 12
+  # Length of the tricks in ticks. The resource pack animation stretches to fit.
+  flip-ticks: 16
+  spin-ticks: 14
+
+# Cigarettes in a fresh pack, per brand.
+pack-sizes:
+  darkvale_classic: 20
+  paladin_ration: 20
+
+resource-pack:
+  # Public link to sponktrinkets-resourcepack.zip. The default is the copy committed to the GitHub repo.
+  url: "https://raw.githubusercontent.com/sponkcs/sponktrinkets/main/resourcepack/sponktrinkets-resourcepack.zip"
+  # 40-character sha1 of that zip (tools/make_pack.py prints it). Must match the zip at the url.
+  sha1: "0b5ff9c4cde49e951a535989c3e1b711d7b0886d"
+  # true = players who decline the pack are kicked.
+  required: false
