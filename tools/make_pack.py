@@ -63,7 +63,7 @@ def cig_atlas(c):
     return img
 
 
-def seg(y0, y1, mat, side_mat=None, down=None, up=None, rotation=None):
+def seg(y0, y1, mat, side_mat=None, down=None, up=None, rotation=None, thick=1.0):
     k = COL[mat]
     ks = COL[side_mat] if side_mat else k
     v0, v1 = round(16 - y1, 4), round(16 - y0, 4)
@@ -77,31 +77,32 @@ def seg(y0, y1, mat, side_mat=None, down=None, up=None, rotation=None):
         faces["down"] = {"uv": [COL[down], 0, COL[down] + 1, 1], "texture": "#cig"}
     if up:
         faces["up"] = {"uv": [COL[up], 0, COL[up] + 1, 1], "texture": "#cig"}
-    e = {"from": [7.5, round(y0, 4), 7.5], "to": [8.5, round(y1, 4), 8.5], "faces": faces}
+    lo, hi = round(8 - thick / 2, 4), round(8 + thick / 2, 4)
+    e = {"from": [lo, round(y0, 4), lo], "to": [hi, round(y1, 4), hi], "faces": faces}
     if rotation:
         e["rotation"] = rotation
     return e
 
 
-def cigarette_elements(paper_len, tip, filter_len, band_len, bottom):
+def cigarette_elements(paper_len, tip, filter_len, band_len, bottom, thick=1.0):
     """tip: 'unlit', 'lit' or 'butt'."""
     y = bottom
-    els = [seg(y, y + filter_len, "filter", down="filter_end")]
+    els = [seg(y, y + filter_len, "filter", down="filter_end", thick=thick)]
     y += filter_len
     if band_len:
-        els.append(seg(y, y + band_len, "band"))
+        els.append(seg(y, y + band_len, "band", thick=thick))
         y += band_len
     if tip == "unlit":
-        els.append(seg(y, y + paper_len, "paper", side_mat="print", up="tobacco"))
+        els.append(seg(y, y + paper_len, "paper", side_mat="print", up="tobacco", thick=thick))
     elif tip == "lit":
         body = paper_len - 0.7
-        els.append(seg(y, y + body, "paper", side_mat="print" if body > 4 else None))
-        els.append(seg(y + body, y + body + 0.35, "ash"))
-        els.append(seg(y + body + 0.35, y + paper_len, "ember", up="ember"))
+        els.append(seg(y, y + body, "paper", side_mat="print" if body > 4 else None, thick=thick))
+        els.append(seg(y + body, y + body + 0.35, "ash", thick=thick))
+        els.append(seg(y + body + 0.35, y + paper_len, "ember", up="ember", thick=thick))
     else:  # butt: short charred stub, bent over
-        els.append(seg(y, y + 0.4, "paper"))
+        els.append(seg(y, y + 0.4, "paper", thick=thick))
         els.append(seg(y + 0.4, y + 0.9, "char", up="char",
-                       rotation={"angle": -22.5, "axis": "z", "origin": [8, y + 0.4, 8]}))
+                       rotation={"angle": -22.5, "axis": "z", "origin": [8, y + 0.4, 8]}, thick=thick))
     return els
 
 
@@ -120,7 +121,7 @@ CIG_DISPLAY = {
 MODELS = {}
 
 
-def build_cigarette(brand, colours, filter_len, band_len, paper_full):
+def build_cigarette(brand, colours, filter_len, band_len, paper_full, thick=1.0):
     """All six cigarette models for one brand, centred on the model."""
     cig_atlas(colours).save(TEX / f"{brand}_cigarette.png")
     bottom = round(8 - (filter_len + band_len + paper_full) / 2, 4)
@@ -137,7 +138,7 @@ def build_cigarette(brand, colours, filter_len, band_len, paper_full):
             "texture_size": [64, 64],
             "textures": {"cig": f"sponktrinkets:item/{brand}_cigarette",
                          "particle": f"sponktrinkets:item/{brand}_cigarette"},
-            "elements": cigarette_elements(plen, tip, filter_len, band_len, bottom),
+            "elements": cigarette_elements(plen, tip, filter_len, band_len, bottom, thick),
             "display": CIG_DISPLAY,
             "gui_light": "front",
         }
@@ -363,52 +364,59 @@ MODELS["darkvale_classic_pack_open"]["elements"][1]["faces"]["down"] = {
     "uv": [0, 0, 16, 16], "texture": "#inside", "rotation": 90}
 
 # =================================================================== flip lighter
-# 128x128 atlas, 8px per uv unit. Brushed black chrome, silver edges, red upside-down crescent.
-LT = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
-lp = LT.load()
-CHROME = (168, 170, 176)   # brushed steel
-EDGE = (214, 216, 222)
-
-
-def brushed(x0, y0, w, h, base=CHROME, edge=True):
-    import random
-    rnd = random.Random(x0 * 7 + y0)
-    cols = [rnd.randint(-6, 8) for _ in range(w)]
-    for x in range(w):
-        for y in range(h):
-            v = cols[x] + (4 if (x + y) % 7 == 0 else 0)
-            c = tuple(max(0, min(255, ch + v)) for ch in base)
-            if edge and (x in (0, w - 1) or y in (0, h - 1)):
-                c = EDGE if (x == 0 or y == 0) else (112, 114, 120)
-            lp[x0 + x, y0 + y] = c + (255,)
-
-
-def fill(x0, y0, w, h, col):
-    for x in range(w):
-        for y in range(h):
-            lp[x0 + x, y0 + y] = col + (255,)
-
-
+# 128x128 atlas per finish, 8px per uv unit: brushed case, bright top edges, steel insert and chimney.
 BW, BH, BD, LH = 29, 32, 11, 13            # px: body width/height, depth, lid height
-brushed(0, 0, BW, BH)                       # body front
-brushed(32, 0, BD, BH)                      # body side
-brushed(0, 40, BW, LH)                      # lid front
-brushed(32, 40, BD, LH)                     # lid side
-brushed(0, 56, BW, BD, base=(150, 152, 158))   # top/bottom plate
-fill(48, 0, 16, 16, (92, 94, 100))           # inside of the lid
-# chimney: silver with two columns of holes
-fill(64, 0, 16, 16, (222, 222, 228))
-for cx in (66, 70, 74, 78):
-    for cy in (3, 6, 9, 12):
-        if cx < 79:
-            fill(cx, cy, 2, 1, (24, 22, 24))
-fill(64, 15, 16, 1, (140, 140, 148))
-fill(80, 0, 8, 8, (60, 58, 62)); fill(83, 3, 2, 2, (30, 28, 30))     # chimney top
-for x in range(8):                                                      # flint wheel, knurled
-    for y in range(8):
-        lp[88 + x, y] = ((80, 80, 86) if (x + y) % 2 else (46, 46, 50)) + (255,)
-fill(96, 0, 8, 8, (226, 214, 190)); fill(96, 0, 8, 2, (40, 34, 30))    # wick, charred top
-LT.save(TEX / "flip_lighter.png")
+
+
+def make_lighter_atlas(name, case, edge_hi, edge_lo, plate, lid_inside):
+    import random
+    img = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
+    lp = img.load()
+
+    def brushed(x0, y0, w, h, base):
+        rnd = random.Random(x0 * 7 + y0)
+        cols = [rnd.randint(-6, 8) for _ in range(w)]
+        for x in range(w):
+            for y in range(h):
+                v = cols[x] + (4 if (x + y) % 7 == 0 else 0)
+                c = tuple(max(0, min(255, ch + v)) for ch in base)
+                if x in (0, w - 1) or y in (0, h - 1):
+                    c = edge_hi if (x == 0 or y == 0) else edge_lo
+                lp[x0 + x, y0 + y] = c + (255,)
+
+    def fill(x0, y0, w, h, col):
+        for x in range(w):
+            for y in range(h):
+                lp[x0 + x, y0 + y] = col + (255,)
+
+    brushed(0, 0, BW, BH, case)             # body front
+    brushed(32, 0, BD, BH, case)            # body side
+    brushed(0, 40, BW, LH, case)            # lid front
+    brushed(32, 40, BD, LH, case)           # lid side
+    brushed(0, 56, BW, BD, plate)           # top/bottom plate
+    fill(48, 0, 16, 16, lid_inside)         # inside of the lid
+    # chimney (steel insert on every finish): silver with rows of holes
+    fill(64, 0, 16, 16, (222, 222, 228))
+    for cx in (66, 70, 74, 78):
+        for cy in (3, 6, 9, 12):
+            if cx < 79:
+                fill(cx, cy, 2, 1, (24, 22, 24))
+    fill(64, 15, 16, 1, (140, 140, 148))
+    fill(80, 0, 8, 8, (60, 58, 62)); fill(83, 3, 2, 2, (30, 28, 30))     # chimney top
+    for x in range(8):                                                      # flint wheel, knurled
+        for y in range(8):
+            lp[88 + x, y] = ((80, 80, 86) if (x + y) % 2 else (46, 46, 50)) + (255,)
+    fill(96, 0, 8, 8, (226, 214, 190)); fill(96, 0, 8, 2, (40, 34, 30))    # wick, charred top
+    img.save(TEX / f"{name}.png")
+
+
+# finish name -> (case, bright edge, dark edge, top/bottom plate, inside of lid)
+LIGHTER_FINISHES = {
+    "flip_lighter": ((168, 170, 176), (214, 216, 222), (112, 114, 120), (150, 152, 158), (92, 94, 100)),   # steel
+    "flip_lighter_purple": ((82, 38, 89), (150, 96, 160), (44, 18, 50), (70, 32, 78), (40, 18, 46)),       # #522659
+}
+for _name, _cols in LIGHTER_FINISHES.items():
+    make_lighter_atlas(_name, *_cols)
 
 # animated flame: 4 frames of 16x32, stacked
 flame = Image.new("RGBA", (16, 128), (0, 0, 0, 0))
@@ -478,50 +486,24 @@ LIGHTER_DISPLAY = {
     "firstperson_lefthand": {"rotation": [0, 20, 0], "translation": [1.5, 3.5, -1], "scale": [0.8, 0.8, 0.8]},
     "head": {"rotation": [0, 0, 0], "translation": [0, 12, 0], "scale": [1, 1, 1]},
 }
-LIGHTER_TEX = {"lighter": "sponktrinkets:item/flip_lighter", "flame": "sponktrinkets:item/flip_lighter_flame",
-               "particle": "sponktrinkets:item/flip_lighter"}
 lighter_states = {
-    "flip_lighter_closed": [body, lid_closed],
-    "flip_lighter_open": [body, lid_open, chimney, wheel, wick],
-    "flip_lighter_lit": [body, lid_open, chimney, wheel, wick, flame_a, flame_b],
+    "closed": [body, lid_closed],
+    "open": [body, lid_open, chimney, wheel, wick],
+    "lit": [body, lid_open, chimney, wheel, wick, flame_a, flame_b],
 }
-for name, els in lighter_states.items():
-    MODELS[name] = {"texture_size": [128, 128], "textures": LIGHTER_TEX, "elements": els,
-                    "display": LIGHTER_DISPLAY, "gui_light": "front"}
+for finish in LIGHTER_FINISHES:
+    tex = {"lighter": f"sponktrinkets:item/{finish}", "flame": "sponktrinkets:item/flip_lighter_flame",
+           "particle": f"sponktrinkets:item/{finish}"}
+    for state, els in lighter_states.items():
+        MODELS[f"{finish}_{state}"] = {"texture_size": [128, 128], "textures": tex, "elements": els,
+                                       "display": LIGHTER_DISPLAY, "gui_light": "front"}
 
-# ---- trick frames: same geometry (parent), only the hand transforms change
-import copy
-TRICK_FRAMES = 16
+# empty model: the held lighter "leaves" the hand while a trick flies a copy of it around the player
+MODELS["empty"] = {"textures": {"particle": "sponktrinkets:item/flip_lighter"}, "elements": []}
 FRAME_MODELS = {}
-HAND_KEYS = ["firstperson_righthand", "firstperson_lefthand", "thirdperson_righthand", "thirdperson_lefthand"]
-
-
-def trick_display(trick, f):
-    p = (f + 1) / TRICK_FRAMES
-    disp = {}
-    for key in HAND_KEYS:
-        t = copy.deepcopy(LIGHTER_DISPLAY[key])
-        first = key.startswith("first")
-        if trick == "flip":
-            # tossed up, one full flip end over end, caught again
-            t["translation"][1] = round(t["translation"][1] + 4 * p * (1 - p) * (9 if first else 7), 3)
-            t["rotation"][0] = round(-360 * p, 2)
-        else:
-            # two spins around the vertical axis, with a little lift in the middle
-            t["rotation"][1] = round((t["rotation"][1] + 720 * p) % 360, 2)
-            t["translation"][1] = round(t["translation"][1] + 4 * p * (1 - p) * 1.5, 3)
-        disp[key] = t
-    return disp
-
-
-for state in ("closed", "open", "lit"):
-    for trick in ("flip", "spin"):
-        for f in range(TRICK_FRAMES):
-            FRAME_MODELS[f"flip_lighter_{state}_{trick}_{f}"] = {
-                "parent": f"sponktrinkets:item/flip_lighter_{state}",
-                "display": trick_display(trick, f)}
 
 exec((HERE / "paladin.py").read_text())
+exec((HERE / "nueclipse.py").read_text())
 
 for old in list(MOD.glob("*.json")) + list(ITEMS.glob("*.json")):
     old.unlink()
@@ -544,7 +526,7 @@ with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
             info.compress_type = zipfile.ZIP_DEFLATED
             z.writestr(info, f.read_bytes())
 sha1 = hashlib.sha1(zpath.read_bytes()).hexdigest()
-print(f"models: {len(MODELS)} + trick frames: {len(FRAME_MODELS)}")
+print(f"models: {len(MODELS)}")
 print(f"wrote {zpath}")
 print(f"sha1  {sha1}")
 
@@ -554,3 +536,5 @@ if "--no-preview" not in sys.argv:
     (root / "docs").mkdir(exist_ok=True)
     subprocess.run([sys.executable, str(HERE / "preview_main.py"), str(RP), str(root / "preview.png")], check=True)
     subprocess.run([sys.executable, str(HERE / "preview_paladin.py"), str(RP), str(root / "docs" / "paladin.png")], check=True)
+    subprocess.run([sys.executable, str(HERE / "preview_nueclipse.py"), str(RP), str(root / "docs" / "nueclipse.png")], check=True)
+    # the tricks GIF takes a couple of minutes: python3 tools/preview_tricks.py <pack dir> docs/lighter_tricks.gif

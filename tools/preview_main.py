@@ -13,10 +13,10 @@ sans = lambda s: ImageFont.truetype(F + "DejaVuSans.ttf", s)
 sans_b = lambda s: ImageFont.truetype(F + "DejaVuSans-Bold.ttf", s)
 RED, GOLD, WHITE, GREY = (220, 50, 58), (214, 176, 92), (232, 228, 222), (150, 146, 150)
 
-W, H = 1900, 1620
+W, H = 1900, 1440
 img = Image.new("RGBA", (W, H), (26, 24, 28, 255))
 d = ImageDraw.Draw(img)
-d.text((60, 36), "SponkTrinkets · Darkvale Classic 100s + Steel Flip Lighter", font=serif_b, fill=(240, 236, 228))
+d.text((60, 36), "SponkTrinkets · Darkvale Classic 100s + Flip Lighters", font=serif_b, fill=(240, 236, 228))
 d.text((62, 96), "3D models rendered from the resource pack. Inventory icon in the corner of each card.",
        font=sans(20), fill=GREY)
 
@@ -55,30 +55,19 @@ for i, (name, title, sub, col, rot, unit) in enumerate(cards):
     d.text((x + 20, y + ch - 70), title, font=sans_b(19), fill=col)
     d.text((x + 20, y + ch - 40), sub, font=sans(15), fill=GREY)
 
-# ---------------------------------------------------------------- row 2: tricks
+# ---------------------------------------------------------------- row 2: purple lighter
 ty = 140 + ch + 40
-d.text((60, ty), "Tricks — played by the server, so everyone nearby sees them", font=sans_b(24), fill=WHITE)
-d.text((60, ty + 34), "Swap-hand key (F): toss and flip.   Sneak + F: double spin.   Works open, closed or lit.",
-       font=sans(17), fill=GREY)
-
-
-def strip(y, label, frames_fn, state):
-    d.text((60, y + 120), label, font=sans_b(20), fill=GOLD)
-    n = 8
-    for k in range(n):
-        p = (k + 1) / n
-        rot, lift = frames_fn(p)
-        im = render(RP, f"flip_lighter_{state}", 200, rotation=rot, unit=13)
-        x = 230 + k * 205
-        img.alpha_composite(im, (x, int(y + 60 - lift)))
-        d.text((x + 86, y + 250), f"{int(p * 100)}%", font=sans(13), fill=(110, 106, 110))
-
-
-strip(ty + 60, "Flip", lambda p: ([20 - 360 * p, -30, 0], 4 * p * (1 - p) * 90), "closed")
-strip(ty + 330, "Spin", lambda p: ([20, -30 + 720 * p, 0], 4 * p * (1 - p) * 20), "lit")
+d.text((60, ty), "Purple Flip Lighter (#522659) — same controls. Tricks: docs/lighter_tricks.gif",
+       font=sans_b(24), fill=WHITE)
+for i, (name, lab) in enumerate([("flip_lighter_purple_closed", "closed"), ("flip_lighter_purple_open", "open"),
+                                 ("flip_lighter_purple_lit", "lit")]):
+    x = 60 + i * 420
+    shadowed(render(RP, name, 320, rotation=[18, -35, 0], unit=28), x, ty + 40)
+    slot(x + 300, ty + 60, name)
+    d.text((x + 120, ty + 380), lab, font=sans(17), fill=(176, 115, 192))
 
 # ---------------------------------------------------------------- row 3: cigarettes
-cy = ty + 620
+cy = ty + 430
 d.text((60, cy), "Cigarettes — right-click to light (needs a lighter in your inventory), hold right-click to smoke",
        font=sans_b(22), fill=WHITE)
 stages = ["darkvale_classic_cigarette", "darkvale_classic_cigarette_lit", "darkvale_classic_cigarette_75",

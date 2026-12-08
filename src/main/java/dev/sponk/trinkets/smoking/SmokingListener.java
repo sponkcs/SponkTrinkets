@@ -18,6 +18,9 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
+import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
@@ -35,7 +38,7 @@ import java.util.UUID;
  * Clicks and keys:
  *  Pack      right-click open/close, left-click (open) take a cigarette out
  *  Cigarette right-click to light (needs a lighter anywhere in the inventory); lit = hold right-click to smoke
- *  Lighter   right-click open/close, left-click (open) flame on/off, swap-hand key flip, sneak + swap-hand key spin
+ *  Lighter   right-click open/close, left-click (open) flame on/off, swap-hand key (F) a random trick
  *            right-click another player with a lit lighter (or a lit cigarette) to light the cigarette they're holding
  */
 public final class SmokingListener implements Listener {
@@ -240,28 +243,55 @@ public final class SmokingListener implements Listener {
         Player player = event.getPlayer();
         if (!items.isLighter(player.getInventory().getItemInMainHand())) return;
         event.setCancelled(true);
-        lighters.startTrick(player, player.isSneaking() ? "spin" : "flip");
+        lighters.startTrick(player);
     }
 
     @EventHandler(ignoreCancelled = true)
     public void onDrop(PlayerDropItemEvent event) {
+        if (lighters.isTricking(event.getPlayer())) {
+            event.setCancelled(true);   // the lighter is in the air
+            return;
+        }
         Item dropped = event.getItemDrop();
         ItemStack stack = dropped.getItemStack();
         if (!items.isLighter(stack)) return;
         if (items.isLighterLit(stack)) items.setLighterState(stack, LighterState.OPEN);
-        else items.clearLighterFrame(stack);   // in case it was dropped mid-trick
+        else items.showInHand(stack);   // in case it was dropped mid-trick
         dropped.setItemStack(stack);
+    }
+
+    /** Mid-trick the lighter is in the air: no moving it around the inventory. */
+    @EventHandler(ignoreCancelled = true)
+    public void onInventoryClick(InventoryClickEvent event) {
+        if (event.getWhoClicked() instanceof Player p && lighters.isTricking(p)) event.setCancelled(true);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onInventoryDrag(InventoryDragEvent event) {
+        if (event.getWhoClicked() instanceof Player p && lighters.isTricking(p)) event.setCancelled(true);
+    }
+
+    @EventHandler
+    public void onDeath(PlayerDeathEvent event) {
+        lighters.cancelTrick(event.getPlayer());
+        for (ItemStack drop : event.getDrops()) {
+            if (items.isLighter(drop)) {
+                if (items.isLighterLit(drop)) items.setLighterState(drop, LighterState.OPEN);
+                else items.showInHand(drop);
+            }
+        }
     }
 
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
         Player player = event.getPlayer();
+        lighters.cancelTrick(player);
         lighters.removeLight(player);
         for (EquipmentSlot hand : new EquipmentSlot[]{EquipmentSlot.HAND, EquipmentSlot.OFF_HAND}) {
             ItemStack s = player.getInventory().getItem(hand);
             if (items.isLighter(s)) {
                 if (items.isLighterLit(s)) items.setLighterState(s, LighterState.OPEN);
-                else items.clearLighterFrame(s);
+                else items.showInHand(s);
                 player.getInventory().setItem(hand, s);
             }
         }

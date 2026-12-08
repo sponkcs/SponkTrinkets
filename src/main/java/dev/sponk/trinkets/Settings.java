@@ -13,8 +13,7 @@ public record Settings(
         double idleBurnPerSecond,
         Map<String, Integer> packSizes,
         int lighterLightLevel,
-        int flipTicks,
-        int spinTicks
+        double trickSpeed
 ) {
     public static Settings load(FileConfiguration c) {
         Map<String, Integer> sizes = new HashMap<>();
@@ -28,8 +27,7 @@ public record Settings(
                 Math.max(0.0, c.getDouble("smoking.idle-burn-per-second", 0.1)),
                 Map.copyOf(sizes),
                 Math.max(0, Math.min(15, c.getInt("lighter.light-level", 12))),
-                Math.max(4, c.getInt("lighter.flip-ticks", 16)),
-                Math.max(4, c.getInt("lighter.spin-ticks", 14))
+                Math.max(0.25, Math.min(4.0, c.getDouble("lighter.trick-speed", 1.0)))
         );
     }
 

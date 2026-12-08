@@ -27,7 +27,7 @@ import java.util.UUID;
 
 /**
  * Everything the flip lighter does over time:
- * - tricks: the server swaps the held lighter's model one frame per tick, so everyone nearby sees it
+ * - tricks: see {@link LighterTricks} (a floating copy of the lighter flies around the player)
  * - the moving light: a fake (client-side) light block at the player's head while the flame is on.
  *   Nothing is placed in the world, so nothing is left behind after a crash.
  * - flame particles, and putting the flame out when the lighter leaves the player's hands
@@ -38,64 +38,29 @@ public final class LighterManager extends BukkitRunnable {
 
     private final SponkTrinkets plugin;
     private final TrinketItems items;
-    private final Map<UUID, Trick> tricks = new HashMap<>();
+    private final LighterTricks tricks;
     private final Map<UUID, Location> lights = new HashMap<>();
     private long tick;
-
-    private static final class Trick {
-        final String type;
-        final int slot;          // hotbar slot the lighter was in
-        final String lighterUid;
-        final int length;
-        int t;
-        Trick(String type, int slot, String lighterUid, int length) {
-            this.type = type; this.slot = slot; this.lighterUid = lighterUid; this.length = length;
-        }
-    }
 
     public LighterManager(SponkTrinkets plugin) {
         this.plugin = plugin;
         this.items = plugin.items();
+        this.tricks = new LighterTricks(plugin);
     }
 
     // ------------------------------------------------------------------ tricks
 
     public boolean isTricking(Player p) {
-        return tricks.containsKey(p.getUniqueId());
+        return tricks.isTricking(p);
     }
 
-    /** Starts a trick with the lighter in the main hand. type = "flip" or "spin". */
-    public void startTrick(Player p, String type) {
-        if (isTricking(p)) return;
-        ItemStack held = p.getInventory().getItemInMainHand();
-        if (!items.isLighter(held)) return;
-        int length = type.equals("flip") ? plugin.settings().flipTicks() : plugin.settings().spinTicks();
-        tricks.put(p.getUniqueId(), new Trick(type, p.getInventory().getHeldItemSlot(), items.uid(held), length));
-        p.getWorld().playSound(p.getLocation(), type.equals("flip") ? Sound.ENTITY_ITEM_PICKUP : Sound.BLOCK_CHAIN_HIT,
-                SoundCategory.PLAYERS, 0.35f, 1.8f);
-        stepTrick(p, tricks.get(p.getUniqueId()));
+    /** Swap-hand key with a lighter in the main hand. */
+    public void startTrick(Player p) {
+        tricks.start(p);
     }
 
-    /** Advances a trick by one tick. Returns false when it is over. */
-    private boolean stepTrick(Player p, Trick trick) {
-        PlayerInventory inv = p.getInventory();
-        ItemStack item = inv.getItem(trick.slot);
-        boolean sameLighter = items.isLighter(item) && trick.lighterUid != null && trick.lighterUid.equals(items.uid(item));
-        if (!sameLighter || inv.getHeldItemSlot() != trick.slot || trick.t >= trick.length) {
-            if (sameLighter) {
-                items.clearLighterFrame(item);
-                inv.setItem(trick.slot, item);
-                if (trick.t >= trick.length && trick.type.equals("flip")) {
-                    p.getWorld().playSound(p.getLocation(), Sound.BLOCK_CHAIN_PLACE, SoundCategory.PLAYERS, 0.4f, 1.9f);
-                }
-            }
-            return false;
-        }
-        int frame = (int) ((long) trick.t * TrinketItems.TRICK_FRAMES / trick.length);
-        items.setLighterFrame(item, trick.type, frame);
-        inv.setItem(trick.slot, item);
-        trick.t++;
-        return true;
+    public void cancelTrick(Player p) {
+        tricks.cancel(p);
     }
 
     // ------------------------------------------------------------------ flame on / off
@@ -125,20 +90,18 @@ public final class LighterManager extends BukkitRunnable {
     public void run() {
         tick++;
         for (Player p : Bukkit.getOnlinePlayers()) {
-            Trick trick = tricks.get(p.getUniqueId());
-            if (trick != null && !stepTrick(p, trick)) tricks.remove(p.getUniqueId());
+            tricks.tick(p);
 
             if (tick % 10 == 0) extinguishStowed(p);
 
             boolean lit = hasLitLighterInHand(p);
             if (lit) {
                 updateLight(p, tick % 20 == 0);
-                if (tick % 3 == 0) flameParticles(p);
+                if (tick % 3 == 0 && !tricks.isTricking(p)) flameParticles(p);   // no hand flame while it is in the air
             } else if (lights.containsKey(p.getUniqueId())) {
                 removeLight(p);
             }
         }
-        tricks.keySet().removeIf(id -> Bukkit.getPlayer(id) == null);
         Iterator<Map.Entry<UUID, Location>> it = lights.entrySet().iterator();
         while (it.hasNext()) {
             Map.Entry<UUID, Location> e = it.next();
@@ -239,15 +202,6 @@ public final class LighterManager extends BukkitRunnable {
     public void shutdown() {
         lights.values().forEach(LighterManager::revert);
         lights.clear();
-        tricks.forEach((id, trick) -> {
-            Player p = Bukkit.getPlayer(id);
-            if (p == null) return;
-            ItemStack item = p.getInventory().getItem(trick.slot);
-            if (items.isLighter(item)) {
-                items.clearLighterFrame(item);
-                p.getInventory().setItem(trick.slot, item);
-            }
-        });
-        tricks.clear();
+        tricks.cancelAll(Bukkit.getOnlinePlayers());
     }
 }

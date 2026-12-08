@@ -21,12 +21,13 @@ so it stacks with other plugins' packs; `/sponktrinkets pack [player]` resends i
 To change the models or textures:
 
     python3 tools/make_pack.py resourcepack/sponktrinkets-resourcepack   # needs Pillow + numpy; prints the sha1
-                                                                         # and re-renders preview.png / docs/paladin.png
+                                                                         # and re-renders preview.png and docs/*.png
+    python3 tools/preview_tricks.py resourcepack/sponktrinkets-resourcepack docs/lighter_tricks.gif   # slow
 
 Commit the new zip, put the printed sha1 in `plugins/SponkTrinkets/config.yml`, and run `/sponktrinkets reload`.
 The zip is built with fixed timestamps, so the same input always gives the same sha1.
 
-Models are built from boxes in `tools/make_pack.py` (Paladin box in `tools/paladin.py`). How each item sits in first
+Models are built from boxes in `tools/make_pack.py` (Paladin box in `tools/paladin.py`, NuEclipse in `tools/nueclipse.py`). How each item sits in first
 person, third person, the inventory and item frames is the `*_DISPLAY` tables: change a rotation, nudge or scale and
 re-run.
 
@@ -36,7 +37,7 @@ re-run.
     /sponktrinkets reload                              reload config.yml (op)
     /sponktrinkets pack [player]                       resend the resource pack (op)
 
-Item ids: `flip_lighter`, and for each brand: `<brand>_pack`, `<brand>_cigarette`, `<brand>_butt`.
+Item ids: `flip_lighter`, `flip_lighter_purple`, and for each brand: `<brand>_pack`, `<brand>_cigarette`, `<brand>_butt`.
 Messages show players by their `/nick` (display name); commands take usernames.
 
 ## Brands
@@ -44,6 +45,11 @@ Messages show players by their `/nick` (display name); commands take usernames.
   cigarettes with a black filter, gold band and charcoal paper. 20 per pack.
 - **Paladin Cigarette Ration** (`paladin_ration`): flat dark red and gold tuck-top ration box, "CIGARETTE RATION",
   "GPO STANDARD ISSUE". Regular cigarettes with a gold tip and red paper. 20 per box.
+- **NuEclipse Slims** (`nueclipse_slims`): gold (#FEA801) flip-top pack with a recessed purple (#522659) panel,
+  gold diagonal and eclipse badge, "MENTHOL 100's", "RECESSED FILTER". Slim 100s with a purple recessed filter and
+  gold paper. 20 per pack.
+
+![NuEclipse Slims](docs/nueclipse.png)
 
 Pack sizes are under `pack-sizes:` in `config.yml`. New brands go in `items/Brand.java` plus models in `tools/`.
 
@@ -59,12 +65,19 @@ You can also light someone else's cigarette: right-click them with a lit lighter
 
 Settings under `smoking:` in `config.yml`.
 
-## Steel Flip Lighter
+## Flip lighters
+Steel (`flip_lighter`) and purple (`flip_lighter_purple`, #522659). Both work the same:
+
 - Right-click: open / close the lid (closing puts the flame out).
 - Left-click while open: flame on / off. While lit it lights up the area around you and the light follows you
   (a client-side light block, so nothing is placed in the world).
-- Swap-hand key (F): toss and flip. Sneak + F: double spin. The server plays the tricks frame by frame, so everyone
-  nearby sees them.
+- Swap-hand key (F): a random trick (never the same twice in a row): **high toss** (flips end over end above your
+  head), **orbit** (circles you at chest height), **around the back** (behind you and over your head), **roll**
+  (up your arm, across your shoulders, down the other arm). The lighter leaves your hand and a floating copy of it
+  (a display entity) flies around you, so everyone nearby sees it. The copy is never saved to the world.
+  `lighter.trick-speed` in `config.yml` speeds them up or slows them down.
+
+![lighter tricks](docs/lighter_tricks.gif)
 - A lit lighter goes out when you put it away in your inventory, drop it or log out.
 
 Settings under `lighter:` in `config.yml`.

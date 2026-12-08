@@ -49,7 +49,7 @@ public final class SponkTrinketsCommand implements TabExecutor {
 
     private List<String> itemIds() {
         List<String> ids = new ArrayList<>();
-        ids.add(TrinketItems.LIGHTER_ID);
+        for (TrinketItems.LighterVariant v : TrinketItems.LighterVariant.values()) ids.add(v.id);
         for (Brand brand : Brand.ALL.values()) {
             for (String type : List.of("pack", "cigarette", "butt")) ids.add(brand.id() + "_" + type);
         }
@@ -57,7 +57,8 @@ public final class SponkTrinketsCommand implements TabExecutor {
     }
 
     private ItemStack create(String id) {
-        if (id.equals(TrinketItems.LIGHTER_ID)) return plugin.items().lighter();
+        TrinketItems.LighterVariant variant = TrinketItems.LighterVariant.byId(id);
+        if (variant != null) return plugin.items().lighter(variant);
         for (Brand brand : Brand.ALL.values()) {
             String prefix = brand.id() + "_";
             if (!id.startsWith(prefix)) continue;

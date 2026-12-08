@@ -31,11 +31,21 @@ public record Brand(String id, String packName, String cigaretteName, String tag
             20
     );
 
+    public static final Brand NUECLIPSE_SLIMS = new Brand(
+            "nueclipse_slims",
+            "NuEclipse Slims",
+            "NuEclipse Slim",
+            "Menthol 100's · Recessed filter",
+            TextColor.color(0xFEA801),
+            20
+    );
+
     public static final Map<String, Brand> ALL = new LinkedHashMap<>();
 
     static {
         ALL.put(DARKVALE_CLASSIC.id(), DARKVALE_CLASSIC);
         ALL.put(PALADIN_RATION.id(), PALADIN_RATION);
+        ALL.put(NUECLIPSE_SLIMS.id(), NUECLIPSE_SLIMS);
     }
 
     public static Brand byId(String id) {

@@ -7,6 +7,7 @@ import io.papermc.paper.datacomponent.item.consumable.ItemUseAnimation;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -31,9 +32,22 @@ public final class TrinketItems {
 
     public static final String NAMESPACE = "sponktrinkets";
     public static final Material BASE = Material.PAPER;
-    public static final String LIGHTER_ID = "flip_lighter";
-    /** Frames per trick animation in the resource pack (models flip_lighter_<state>_<trick>_<0..N-1>). */
-    public static final int TRICK_FRAMES = 16;
+    /** An empty model: the lighter "leaves" the hand while a trick flies it around the player. */
+    public static final String EMPTY_MODEL = "empty";
+
+    /** Lighter finishes. id = give id and model prefix (models <id>_closed / _open / _lit). */
+    public enum LighterVariant {
+        STEEL("flip_lighter", "Steel Flip Lighter"),
+        PURPLE("flip_lighter_purple", "Purple Flip Lighter");
+        public final String id;
+        public final String displayName;
+        LighterVariant(String id, String displayName) { this.id = id; this.displayName = displayName; }
+
+        public static LighterVariant byId(String id) {
+            for (LighterVariant v : values()) if (v.id.equals(id)) return v;
+            return null;
+        }
+    }
 
     public enum Kind { PACK, CIGARETTE, BUTT, LIGHTER }
 
@@ -52,6 +66,7 @@ public final class TrinketItems {
     private final NamespacedKey burnKey;
     private final NamespacedKey uidKey;
     private final NamespacedKey lighterStateKey;
+    private final NamespacedKey variantKey;
 
     public TrinketItems(SponkTrinkets plugin) {
         this.plugin = plugin;
@@ -63,6 +78,7 @@ public final class TrinketItems {
         this.burnKey = new NamespacedKey(plugin, "burn");
         this.uidKey = new NamespacedKey(plugin, "uid");
         this.lighterStateKey = new NamespacedKey(plugin, "lighter_state");
+        this.variantKey = new NamespacedKey(plugin, "lighter_variant");
     }
 
     // ------------------------------------------------------------------ builders
@@ -103,10 +119,11 @@ public final class TrinketItems {
         return stack;
     }
 
-    public ItemStack lighter() {
+    public ItemStack lighter(LighterVariant variant) {
         ItemStack stack = new ItemStack(BASE);
         stack.editMeta(meta -> {
             tag(meta, Kind.LIGHTER, null);
+            meta.getPersistentDataContainer().set(variantKey, PersistentDataType.STRING, variant.name());
             meta.setMaxStackSize(1);
             meta.getPersistentDataContainer().set(lighterStateKey, PersistentDataType.STRING, LighterState.CLOSED.name());
             meta.getPersistentDataContainer().set(uidKey, PersistentDataType.STRING, UUID.randomUUID().toString());
@@ -169,6 +186,15 @@ public final class TrinketItems {
         }
     }
 
+    public LighterVariant lighterVariant(ItemStack stack) {
+        String raw = stack.getItemMeta().getPersistentDataContainer().get(variantKey, PersistentDataType.STRING);
+        try {
+            return raw == null ? LighterVariant.STEEL : LighterVariant.valueOf(raw);
+        } catch (IllegalArgumentException e) {
+            return LighterVariant.STEEL;
+        }
+    }
+
     public boolean isLighterLit(ItemStack stack) {
         return lighterState(stack) == LighterState.LIT;
     }
@@ -226,18 +252,13 @@ public final class TrinketItems {
         refreshLighter(lighter);
     }
 
-    /**
-     * Shows one frame of a trick animation ("flip" or "spin"). The server swaps the item model every tick,
-     * so every player who can see the holder sees the trick.
-     */
-    public void setLighterFrame(ItemStack lighter, String trick, int frame) {
-        LighterState state = lighterState(lighter);
-        int f = Math.max(0, Math.min(TRICK_FRAMES - 1, frame));
-        lighter.editMeta(meta -> meta.setItemModel(model(LIGHTER_ID + state.suffix + "_" + trick + "_" + f)));
+    /** Makes the lighter in the hand invisible while a trick flies a copy of it around the player. */
+    public void hideInHand(ItemStack lighter) {
+        lighter.editMeta(meta -> meta.setItemModel(model(EMPTY_MODEL)));
     }
 
-    /** Puts the lighter back on its normal (non-trick) model. */
-    public void clearLighterFrame(ItemStack lighter) {
+    /** Puts the lighter back on its normal model (after a trick). */
+    public void showInHand(ItemStack lighter) {
         refreshLighter(lighter);
     }
 
@@ -298,7 +319,7 @@ public final class TrinketItems {
     private void refreshLighter(ItemStack stack) {
         LighterState state = lighterState(stack);
         stack.editMeta(meta -> {
-            meta.setItemModel(model(LIGHTER_ID + state.suffix));
+            meta.setItemModel(model(lighterVariant(stack).id + state.suffix));
             List<Component> lore = new ArrayList<>();
             lore.add(line(switch (state) {
                 case CLOSED -> "Closed";
@@ -307,7 +328,7 @@ public final class TrinketItems {
             }, state == LighterState.LIT ? NamedTextColor.GOLD : NamedTextColor.GRAY));
             lore.add(line("Right-click to open/close.", NamedTextColor.DARK_GRAY));
             lore.add(line("Left-click (open) to strike / put out.", NamedTextColor.DARK_GRAY));
-            lore.add(line("Swap-hand key: flip. Sneak + swap-hand key: spin.", NamedTextColor.DARK_GRAY));
+            lore.add(line("Swap-hand key (F): do a trick.", NamedTextColor.DARK_GRAY));
             meta.lore(lore);
         });
     }
