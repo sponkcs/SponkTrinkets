@@ -66,8 +66,9 @@ Messages show players by their `/nick` (display name); commands take usernames.
     tiara, smoking a bamboo stalk, with the name around the ring. "Bamboo filters". Light green filters.
   - **Kung Puff** (`kung_puff`): white menthol pack with a big teal swoosh. "Menthol kick", 100s.
   - **Lucky Stroke** (`lucky_stroke`): white pack with a red-and-navy bullseye roundel. "It's toasty."
-  - **Holy Smokes** (`holy_smokes`): off-white pack with a cream top and a gold ankh logo, "Famous cloudy
-    cigarettes", "Wherever particular angels congregate". Its smoke comes out in pastel rainbow colours with sparkles.
+  - **Clouds** (`holy_smokes`): off-white pack with a cream top and a gold cloud outline as the logo. Its smoke
+    comes out in pastel rainbow colours with sparkles. (The id is still `holy_smokes`, its old name, so packs
+    players already have keep working.)
 
 ![fancy packs](docs/fancy_packs.png)
 

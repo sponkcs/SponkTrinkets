@@ -1,8 +1,9 @@
 # Five silly fantasy brands: Dragon Puff (fancy Chinese packaging: lacquer red, gold foil, lucky clouds) and four
 # in the style of classic American packs: Pandamonium (desert animal), Kung Puff (menthol swoosh),
-# Lucky Stroke (bullseye roundel), Holy Smokes (off-white, cream top, gold ankh; rainbow smoke).
+# Lucky Stroke (bullseye roundel), Clouds (id holy_smokes; off-white, cream top, gold cloud outline; rainbow smoke).
 # All flip-top boxes (Darkvale shape). Exec'd from make_pack.py (shares its namespace: pack_box, W/H/D, LID, ...).
 import math as _m
+from PIL import ImageChops
 
 F_DIR = "/usr/share/fonts/truetype/"
 F_SERIF_B = F_DIR + "liberation/LiberationSerif-Bold.ttf"
@@ -371,23 +372,24 @@ def lucky_front(w, h, back=False):
     return im.convert("RGB").resize((w, h), Image.LANCZOS)
 
 
-# ---------------------------------------------------------------- Holy Smokes: off-white pack, cream top, gold ankh
+# ---------------------------------------------------------------- Clouds (id holy_smokes): off-white pack, cream top, gold cloud outline
 HS_WHITE, HS_CREAM, HS_INK = (246, 243, 236), (238, 224, 194), (128, 96, 40)
 
 
-def ankh(m, cx, cy, h):
-    """Ankh on a mask: oval loop, crossbar, flared stem."""
-    lw = h * 0.11                                             # stroke width
-    lw2 = h * 0.2
-    d_top, d_bot = cy - h * 0.5, cy - h * 0.08                 # loop
-    m.ellipse((cx - h * 0.2, d_top, cx + h * 0.2, d_bot), outline=255, width=int(lw))
-    m.polygon([(cx - h * 0.34, d_bot - lw * 0.1), (cx + h * 0.34, d_bot - lw * 0.1),              # crossbar, flared ends
-               (cx + h * 0.38, d_bot + lw * 1.25), (cx - h * 0.38, d_bot + lw * 1.25)], fill=255)
-    m.polygon([(cx - lw * 0.55, d_bot), (cx + lw * 0.55, d_bot),                                   # stem, widening
-               (cx + lw2 * 0.75, cy + h * 0.5), (cx - lw2 * 0.75, cy + h * 0.5)], fill=255)
+def cloud_outline(size, cx, cy, w, stroke):
+    """Mask (L) of a puffy cloud drawn as an outline only."""
+    shape = Image.new("L", size, 0)
+    d = ImageDraw.Draw(shape)
+    for dx, dy, r in ((-0.30, 0.06, 0.22), (-0.06, -0.12, 0.30), (0.24, -0.02, 0.25), (0.40, 0.12, 0.17),
+                      (-0.44, 0.16, 0.14)):
+        d.ellipse((cx + (dx - r) * w, cy + (dy - r) * w, cx + (dx + r) * w, cy + (dy + r) * w), fill=255)
+    d.rounded_rectangle((cx - 0.56 * w, cy + 0.02 * w, cx + 0.56 * w, cy + 0.30 * w), radius=0.14 * w, fill=255)
+    inner = shape.filter(ImageFilter.MinFilter(int(stroke) | 1))
+    return ImageChops.subtract(shape, inner)
 
 
 def holy_front(w, h, back=False):
+    """Clouds: off-white pack, cream top, gold outline of a cloud."""
     s = 4
     W4, H4 = w * s, h * s
     im = gradient(W4, H4, HS_WHITE, (236, 232, 222), noise=2.0, seed=61).convert("RGBA")
@@ -396,23 +398,11 @@ def holy_front(w, h, back=False):
     d.rectangle((0, 0, W4, ys), fill=HS_CREAM + (255,))                                    # cream top
     seam_line(d, W4, H4)
     draw_gold(im, lambda m: m.line((W4 * 0.06, ys - H4 * 0.03, W4 * 0.94, ys - H4 * 0.03), fill=255, width=s * 3), seed=1)
-    draw_gold(im, lambda m: fz_text(m, "HOLY SMOKES", fz_fit(F_SERIF_B, "HOLY SMOKES", W4 * 0.8, H4 * 0.085),
-                                   W4 / 2, H4 * 0.07, 255), seed=2)
-    d = ImageDraw.Draw(im)
-    fz_text(d, "FAMOUS CLOUDY CIGARETTES", fz_fit(F_COND_B, "FAMOUS CLOUDY CIGARETTES", W4 * 0.62, H4 * 0.026),
-            W4 / 2, H4 * 0.185, HS_INK)
-    cx, cy, ah = W4 / 2, H4 * 0.56, H4 * (0.4 if not back else 0.3)
-    shadow = Image.new("L", im.size, 0)                                                     # soft emboss shadow
-    ankh(ImageDraw.Draw(shadow), cx + s * 3, cy + s * 4, ah)
-    im.alpha_composite(Image.composite(Image.new("RGBA", im.size, (150, 130, 96, 140)), Image.new("RGBA", im.size, (0, 0, 0, 0)),
-                                       shadow.filter(ImageFilter.GaussianBlur(s * 3))))
-    draw_gold(im, lambda m: ankh(m, cx, cy, ah), seed=3)
-    if not back:
-        draw_gold(im, lambda m: m.line((W4 * 0.2, H4 * 0.84, W4 * 0.8, H4 * 0.84), fill=255, width=s * 2), seed=4)
-        d = ImageDraw.Draw(im)
-        f = fz_fit("/usr/share/fonts/truetype/dejavu/DejaVuSerif-BoldItalic.ttf",
-                   "Wherever particular angels congregate", W4 * 0.8, H4 * 0.026)
-        fz_text(d, "Wherever particular angels congregate", f, W4 / 2, H4 * 0.875, HS_INK)
+    draw_gold(im, lambda m: fz_text(m, "CLOUDS", fz_fit(F_SERIF_B, "CLOUDS", W4 * 0.7, H4 * 0.1),
+                                   W4 / 2, H4 * 0.09, 255), seed=2)
+    cw = W4 * (0.78 if not back else 0.58)
+    outline = cloud_outline(im.size, W4 / 2 + W4 * 0.01, H4 * 0.6, cw, s * 9)
+    im.alpha_composite(gold_layer(im.size, outline, seed=3))
     return im.convert("RGB").resize((w, h), Image.LANCZOS)
 
 
@@ -460,7 +450,7 @@ FANCY = {
                      {"filter": (246, 246, 242), "filter_speck": (230, 230, 226), "band": (206, 30, 38), "band_hi": (236, 70, 70),
                       "paper": (252, 252, 250), "filter_end": (240, 240, 236), "filter_end_hi": (214, 214, 210)},
                      dict(filter_len=2.8, band_len=0.3, paper_full=6.8)),
-    "holy_smokes": (holy_front, HS_WHITE, GOLD, "HOLY SMOKES", None,
+    "holy_smokes": (holy_front, HS_WHITE, GOLD, "CLOUDS", None,
                     {"filter": (246, 244, 238), "filter_speck": (232, 228, 220), "band": GOLD, "band_hi": GOLD_HI,
                      "paper": (252, 250, 246), "filter_end": (236, 232, 224), "filter_end_hi": (210, 204, 194)},
                     dict(filter_len=2.8, band_len=0.3, paper_full=6.8)),

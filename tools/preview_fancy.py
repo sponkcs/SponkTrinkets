@@ -18,7 +18,7 @@ BRANDS = [
     ("pandamonium", "Pandamonium", (226, 196, 120), "Bamboo blend · bamboo filters"),
     ("kung_puff", "Kung Puff", (34, 181, 181), "Menthol kick · 100's"),
     ("lucky_stroke", "Lucky Stroke", (224, 64, 64), "It's toasty"),
-    ("holy_smokes", "Holy Smokes", (232, 192, 96), "Smoke in every colour ✦ rainbow smoke"),
+    ("holy_smokes", "Clouds", (232, 192, 96), "Smoke in every colour ✦ rainbow smoke"),
 ]
 
 W, H = 1900, 1080

@@ -67,8 +67,9 @@ public record Brand(String id, String packName, String cigaretteName, String tag
             "Menthol kick · 100's · Hi-yah!", TextColor.color(0x22B5B5), 20);
     public static final Brand LUCKY_STROKE = new Brand("lucky_stroke", "Lucky Stroke", "Lucky Stroke",
             "It's toasty", TextColor.color(0xE04040), 20);
-    public static final Brand HOLY_SMOKES = new Brand("holy_smokes", "Holy Smokes", "Holy Smoke",
-            "Famous cloudy cigarettes · Smoke in every colour", TextColor.color(0xE8C060), 20, SmokeStyle.COLOURFUL);
+    /** "Clouds". The id stays holy_smokes so packs players already have keep working. */
+    public static final Brand HOLY_SMOKES = new Brand("holy_smokes", "Clouds", "Cloud",
+            "Smoke in every colour", TextColor.color(0xE8C060), 20, SmokeStyle.COLOURFUL);
 
     public static final Map<String, Brand> ALL = new LinkedHashMap<>();
 
