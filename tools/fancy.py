@@ -1,6 +1,6 @@
 # Five silly fantasy brands: Dragon Puff (fancy Chinese packaging: lacquer red, gold foil, lucky clouds) and four
 # in the style of classic American packs: Pandamonium (desert animal), Kung Puff (menthol swoosh),
-# Lucky Stroke (bullseye roundel), Holy Smokes (royal crest; rainbow smoke).
+# Lucky Stroke (bullseye roundel), Holy Smokes (off-white, cream top, gold ankh; rainbow smoke).
 # All flip-top boxes (Darkvale shape). Exec'd from make_pack.py (shares its namespace: pack_box, W/H/D, LID, ...).
 import math as _m
 
@@ -371,69 +371,59 @@ def lucky_front(w, h, back=False):
     return im.convert("RGB").resize((w, h), Image.LANCZOS)
 
 
-# ---------------------------------------------------------------- Holy Smokes: red pack with a winged, haloed crest
-HS_RED = (176, 24, 36)
+# ---------------------------------------------------------------- Holy Smokes: off-white pack, cream top, gold ankh
+HS_WHITE, HS_CREAM, HS_INK = (246, 243, 236), (238, 224, 194), (128, 96, 40)
 
 
-def wing(d, x, y, s, side, col):
-    for i in range(5):
-        L = s * (1.0 - i * 0.14)
-        d.ellipse((x + side * (s * 0.05 + i * s * 0.02) - (L if side < 0 else 0), y + i * s * 0.16 - s * 0.1,
-                   x + side * (s * 0.05 + i * s * 0.02) + (0 if side < 0 else L), y + i * s * 0.16 + s * 0.12), fill=col)
+def ankh(m, cx, cy, h):
+    """Ankh on a mask: oval loop, crossbar, flared stem."""
+    lw = h * 0.11                                             # stroke width
+    lw2 = h * 0.2
+    d_top, d_bot = cy - h * 0.5, cy - h * 0.08                 # loop
+    m.ellipse((cx - h * 0.2, d_top, cx + h * 0.2, d_bot), outline=255, width=int(lw))
+    m.polygon([(cx - h * 0.34, d_bot - lw * 0.1), (cx + h * 0.34, d_bot - lw * 0.1),              # crossbar, flared ends
+               (cx + h * 0.38, d_bot + lw * 1.25), (cx - h * 0.38, d_bot + lw * 1.25)], fill=255)
+    m.polygon([(cx - lw * 0.55, d_bot), (cx + lw * 0.55, d_bot),                                   # stem, widening
+               (cx + lw2 * 0.75, cy + h * 0.5), (cx - lw2 * 0.75, cy + h * 0.5)], fill=255)
 
 
 def holy_front(w, h, back=False):
     s = 4
     W4, H4 = w * s, h * s
-    im = gradient(W4, H4, (196, 30, 42), (150, 14, 26), seed=61).convert("RGBA")
+    im = gradient(W4, H4, HS_WHITE, (236, 232, 222), noise=2.0, seed=61).convert("RGBA")
     d = ImageDraw.Draw(im)
+    ys = H4 * (Y1 - LID) / (Y1 - Y0)
+    d.rectangle((0, 0, W4, ys), fill=HS_CREAM + (255,))                                    # cream top
     seam_line(d, W4, H4)
-    draw_gold(im, lambda m: border(m, W4, H4, W4 * 0.04, s * 3), seed=1)
-    draw_gold(im, lambda m: fz_text(m, "HOLY SMOKES", fz_fit(F_SERIF_B, "HOLY SMOKES", W4 * 0.8, H4 * 0.08),
-                                   W4 / 2, H4 * 0.08, 255), seed=2)
+    draw_gold(im, lambda m: m.line((W4 * 0.06, ys - H4 * 0.03, W4 * 0.94, ys - H4 * 0.03), fill=255, width=s * 3), seed=1)
+    draw_gold(im, lambda m: fz_text(m, "HOLY SMOKES", fz_fit(F_SERIF_B, "HOLY SMOKES", W4 * 0.8, H4 * 0.085),
+                                   W4 / 2, H4 * 0.07, 255), seed=2)
     d = ImageDraw.Draw(im)
-    fz_text(d, "FAMOUS CLOUDY CIGARETTES", fz_fit(F_COND_B, "FAMOUS CLOUDY CIGARETTES", W4 * 0.66, H4 * 0.028),
-            W4 / 2, H4 * 0.185, (250, 240, 220))
+    fz_text(d, "FAMOUS CLOUDY CIGARETTES", fz_fit(F_COND_B, "FAMOUS CLOUDY CIGARETTES", W4 * 0.62, H4 * 0.026),
+            W4 / 2, H4 * 0.185, HS_INK)
+    cx, cy, ah = W4 / 2, H4 * 0.56, H4 * (0.4 if not back else 0.3)
+    shadow = Image.new("L", im.size, 0)                                                     # soft emboss shadow
+    ankh(ImageDraw.Draw(shadow), cx + s * 3, cy + s * 4, ah)
+    im.alpha_composite(Image.composite(Image.new("RGBA", im.size, (150, 130, 96, 140)), Image.new("RGBA", im.size, (0, 0, 0, 0)),
+                                       shadow.filter(ImageFilter.GaussianBlur(s * 3))))
+    draw_gold(im, lambda m: ankh(m, cx, cy, ah), seed=3)
     if not back:
-        cx, cy, sw = W4 / 2, H4 * 0.55, W4 * 0.2
-        # rainbow arc (it's the colourful one)
-        for i, col in enumerate([(255, 120, 170), (255, 214, 102), (110, 230, 170), (120, 200, 255), (196, 150, 255)]):
-            rr = W4 * (0.36 - i * 0.025)
-            d.arc((cx - rr, cy - rr * 0.9, cx + rr, cy + rr * 0.9), 200, 340, fill=col, width=s * 5)
-        wing(d, cx - sw * 0.75, cy - sw * 0.3, sw * 1.2, -1, (250, 246, 236))
-        wing(d, cx + sw * 0.75, cy - sw * 0.3, sw * 1.2, 1, (250, 246, 236))
-        shield = [(cx - sw * 0.8, cy - sw * 0.9), (cx + sw * 0.8, cy - sw * 0.9), (cx + sw * 0.8, cy + sw * 0.2),
-                  (cx, cy + sw * 1.05), (cx - sw * 0.8, cy + sw * 0.2)]
-        draw_gold(im, lambda m: m.polygon(shield, fill=255), seed=3)
+        draw_gold(im, lambda m: m.line((W4 * 0.2, H4 * 0.84, W4 * 0.8, H4 * 0.84), fill=255, width=s * 2), seed=4)
         d = ImageDraw.Draw(im)
-        inner = [(x + (cx - x) * 0.12, y + (cy - y) * 0.12) for x, y in shield]
-        d.polygon(inner, fill=HS_RED)
-        d.rectangle((cx - sw * 0.08, cy - sw * 0.7, cx + sw * 0.08, cy + sw * 0.6), fill=(250, 246, 236))   # cigarette
-        d.rectangle((cx - sw * 0.08, cy + sw * 0.25, cx + sw * 0.08, cy + sw * 0.6), fill=(214, 168, 70))
-        for k in range(3):                                                                                  # smoke curl
-            d.arc((cx - sw * 0.2, cy - sw * (1.0 + k * 0.22), cx + sw * 0.2, cy - sw * (0.7 + k * 0.22)), 90 if k % 2 else 270,
-                  270 if k % 2 else 90, fill=(250, 246, 236), width=s * 4)
-        draw_gold(im, lambda m: m.ellipse((cx - sw * 0.5, cy - sw * 1.95, cx + sw * 0.5, cy - sw * 1.6), outline=255,
-                                          width=s * 5), seed=4)                                             # halo
-        draw_gold(im, lambda m: m.rectangle((W4 * 0.12, cy + sw * 1.2, W4 * 0.88, cy + sw * 1.55), fill=255), seed=5)
-        d = ImageDraw.Draw(im)
-        fz_text(d, "IN FUMO CONFIDIMUS", fz_fit(F_SERIF_B, "IN FUMO CONFIDIMUS", W4 * 0.68, sw * 0.28), cx,
-                cy + sw * 1.26, HS_RED)
         f = fz_fit("/usr/share/fonts/truetype/dejavu/DejaVuSerif-BoldItalic.ttf",
-                   "Wherever particular angels congregate", W4 * 0.8, H4 * 0.028)
-        fz_text(d, "Wherever particular angels congregate", f, W4 / 2, H4 * 0.89, (250, 240, 220))
-    else:
-        draw_gold(im, lambda m: fz_text(m, "SMOKE IN EVERY COLOUR", fz_fit(F_COND_B, "SMOKE IN EVERY COLOUR", W4 * 0.7,
-                                       H4 * 0.04), W4 / 2, H4 * 0.55, 255), seed=6)
+                   "Wherever particular angels congregate", W4 * 0.8, H4 * 0.026)
+        fz_text(d, "Wherever particular angels congregate", f, W4 / 2, H4 * 0.875, HS_INK)
     return im.convert("RGB").resize((w, h), Image.LANCZOS)
 
 
 # ---------------------------------------------------------------- shared: sides, top, models
-def side_art(w, h, bg, trim, text, font=None):
+def side_art(w, h, bg, trim, text, font=None, lid_bg=None):
     s = 4
     W4, H4 = w * s, h * s
     im = Image.new("RGBA", (W4, H4), bg + (255,))
     d = ImageDraw.Draw(im)
+    if lid_bg:
+        d.rectangle((0, 0, W4, H4 * (Y1 - LID) / (Y1 - Y0)), fill=lid_bg + (255,))
     seam_line(d, W4, H4)
     draw_gold(im, lambda m: (m.line((W4 * 0.15, H4 * 0.32, W4 * 0.15, H4 * 0.95), fill=255, width=s * 2),
                              m.line((W4 * 0.85, H4 * 0.32, W4 * 0.85, H4 * 0.95), fill=255, width=s * 2)), seed=9)
@@ -470,22 +460,24 @@ FANCY = {
                      {"filter": (246, 246, 242), "filter_speck": (230, 230, 226), "band": (206, 30, 38), "band_hi": (236, 70, 70),
                       "paper": (252, 252, 250), "filter_end": (240, 240, 236), "filter_end_hi": (214, 214, 210)},
                      dict(filter_len=2.8, band_len=0.3, paper_full=6.8)),
-    "holy_smokes": (holy_front, (176, 24, 36), GOLD, "HOLY SMOKES", None,
+    "holy_smokes": (holy_front, HS_WHITE, GOLD, "HOLY SMOKES", None,
                     {"filter": (246, 244, 238), "filter_speck": (232, 228, 220), "band": GOLD, "band_hi": GOLD_HI,
                      "paper": (252, 250, 246), "filter_end": (236, 232, 224), "filter_end_hi": (210, 204, 194)},
                     dict(filter_len=2.8, band_len=0.3, paper_full=6.8)),
 }
 
+TOP_BG = {"holy_smokes": HS_CREAM}          # packs whose lid/top is a different colour from the body
+
 for fid, (front_fn, bg, trim, side_text, side_font, cig_cols, cig_len) in FANCY.items():
     a1 = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
     a1.paste(front_fn(W, H), (0, 0))
-    a1.paste(side_art(D, H, bg, trim, side_text, side_font), (288, 0))
-    a1.paste(side_art(D, H, bg, trim, side_text, side_font), (400, 0))
+    a1.paste(side_art(D, H, bg, trim, side_text, side_font, TOP_BG.get(fid)), (288, 0))
+    a1.paste(side_art(D, H, bg, trim, side_text, side_font, TOP_BG.get(fid)), (400, 0))
     a1.save(TEX / f"{fid}_pack.png")
     a2 = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
     a2.paste(front_fn(W, H, back=True), (0, 0))
-    a2.paste(top_art(D, W, bg), (288, 0))
-    a2.paste(top_art(D, W, bg), (400, 0))
+    a2.paste(top_art(D, W, TOP_BG.get(fid, bg)), (288, 0))
+    a2.paste(top_art(D, W, TOP_BG.get(fid, bg)), (400, 0))
     a2.save(TEX / f"{fid}_pack_back.png")
     build_cigarette(fid, cig_cols, **cig_len)
 
