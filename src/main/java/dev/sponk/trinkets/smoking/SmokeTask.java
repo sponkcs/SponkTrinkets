@@ -10,6 +10,12 @@ import org.bukkit.SoundCategory;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerDropItemEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.scheduler.BukkitRunnable;
 
 import java.util.HashMap;
@@ -22,13 +28,18 @@ import java.util.UUID;
  * max drag length) = exhale, and the cigarette is swapped for its next, shorter model.
  * A lit cigarette that is just held smoulders slowly and gives off a thin wisp.
  */
-public final class SmokeTask extends BukkitRunnable {
+public final class SmokeTask extends BukkitRunnable implements Listener {
 
     public static final long PERIOD = 2L;
 
     private final SponkTrinkets plugin;
     private final TrinketItems items;
     private final Map<UUID, Drag> drags = new HashMap<>();
+    /**
+     * Burn time not yet written to the cigarette, by cigarette id. Rewriting the item makes Minecraft pop its name
+     * up over the hotbar, so the item is only rewritten when it visibly shrinks (or is put away / dropped / logged out).
+     */
+    private final Map<String, Double> pending = new HashMap<>();
     private long tick;
 
     private static final class Drag {
@@ -63,7 +74,7 @@ public final class SmokeTask extends BukkitRunnable {
                 if (drag.ticks % 4 == 0) SmokeFx.ember(p, style(p.getActiveItem()));
 
                 ItemStack held = p.getInventory().getItem(drag.hand);
-                double burnedIfStopped = items.isLit(held) ? items.burn(held) + drag.seconds() : 0;
+                double burnedIfStopped = items.isLit(held) ? items.burn(held) + pendingFor(held) + drag.seconds() : 0;
                 if (drag.seconds() >= s.maxDragSeconds() || burnedIfStopped >= s.totalDrawSeconds()) {
                     p.clearActiveItem();
                     finish(p, drag);
@@ -77,7 +88,10 @@ public final class SmokeTask extends BukkitRunnable {
                 drags.remove(p.getUniqueId());
             }
 
-            if (secondTick) smoulder(p, s);
+            if (secondTick) {
+                smoulder(p, s);
+                flushStowed(p);
+            }
         }
 
         drags.keySet().removeIf(id -> Bukkit.getPlayer(id) == null);
@@ -88,11 +102,7 @@ public final class SmokeTask extends BukkitRunnable {
         ItemStack held = p.getInventory().getItem(drag.hand);
         if (!items.isLit(held)) return;
         SmokeFx.exhale(p, drag.seconds(), style(held));
-        ItemStack after = items.addBurn(held, drag.seconds());
-        p.getInventory().setItem(drag.hand, after);
-        if (items.kind(after) == TrinketItems.Kind.BUTT) {
-            p.getWorld().playSound(p.getLocation(), Sound.BLOCK_FIRE_EXTINGUISH, SoundCategory.PLAYERS, 0.2f, 2.0f);
-        }
+        burn(p, drag.hand, held, drag.seconds());
         int cooldown = plugin.settings().dragCooldownTicks();
         if (cooldown > 0) p.setCooldown(TrinketItems.BASE, cooldown);
     }
@@ -103,10 +113,76 @@ public final class SmokeTask extends BukkitRunnable {
             ItemStack held = p.getInventory().getItem(hand);
             if (!items.isLit(held)) continue;
             SmokeFx.idleWisp(p, hand, style(held));
-            if (s.idleBurnPerSecond() > 0) {
-                p.getInventory().setItem(hand, items.addBurn(held, s.idleBurnPerSecond()));
-            }
+            if (s.idleBurnPerSecond() > 0) burn(p, hand, held, s.idleBurnPerSecond());
         }
+    }
+
+    // ---------------------------------------------------------------- burn bookkeeping
+
+    private double pendingFor(ItemStack cigarette) {
+        String uid = items.uid(cigarette);
+        return uid == null ? 0 : pending.getOrDefault(uid, 0.0);
+    }
+
+    /** 0..4: which model the cigarette shows (full, 75, 50, 25, butt). */
+    private int stage(double burned) {
+        double total = plugin.settings().totalDrawSeconds();
+        return (int) Math.min(4, Math.floor(burned / total * 4));
+    }
+
+    /** Adds burn; only rewrites the item (and so only pops its name up) when it changes stage. */
+    private void burn(Player p, EquipmentSlot hand, ItemStack held, double seconds) {
+        String uid = items.uid(held);
+        double stored = items.burn(held);
+        double pend = (uid == null ? 0 : pending.getOrDefault(uid, 0.0)) + seconds;
+        if (uid != null && stage(stored) == stage(stored + pend)) {
+            pending.put(uid, pend);
+            return;
+        }
+        if (uid != null) pending.remove(uid);
+        ItemStack after = items.addBurn(held, pend);
+        p.getInventory().setItem(hand, after);
+        if (items.kind(after) == TrinketItems.Kind.BUTT) {
+            p.getWorld().playSound(p.getLocation(), Sound.BLOCK_FIRE_EXTINGUISH, SoundCategory.PLAYERS, 0.2f, 2.0f);
+        }
+    }
+
+    /** Writes the pending burn onto a stack (may turn it into a butt). */
+    private ItemStack flush(ItemStack cigarette) {
+        String uid = items.uid(cigarette);
+        Double pend = uid == null ? null : pending.remove(uid);
+        return pend == null ? cigarette : items.addBurn(cigarette, pend);
+    }
+
+    /** Lit cigarettes put away in the inventory get their burn saved. */
+    private void flushStowed(Player p) {
+        PlayerInventory inv = p.getInventory();
+        ItemStack[] contents = inv.getStorageContents();
+        for (int i = 0; i < contents.length; i++) {
+            if (i == inv.getHeldItemSlot() || !items.isLit(contents[i])) continue;
+            if (pendingFor(contents[i]) > 0) inv.setItem(i, flush(contents[i]));
+        }
+    }
+
+    private void flushAll(Player p) {
+        PlayerInventory inv = p.getInventory();
+        for (int i = 0; i < inv.getSize(); i++) {
+            ItemStack s = inv.getItem(i);
+            if (items.isLit(s) && pendingFor(s) > 0) inv.setItem(i, flush(s));
+        }
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        Drag drag = drags.remove(event.getPlayer().getUniqueId());
+        if (drag != null) finish(event.getPlayer(), drag);
+        flushAll(event.getPlayer());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onDrop(PlayerDropItemEvent event) {
+        ItemStack stack = event.getItemDrop().getItemStack();
+        if (items.isLit(stack) && pendingFor(stack) > 0) event.getItemDrop().setItemStack(flush(stack));
     }
 
     private Brand.SmokeStyle style(ItemStack cigarette) {
@@ -121,5 +197,6 @@ public final class SmokeTask extends BukkitRunnable {
             if (p != null) finish(p, drag);
         });
         drags.clear();
+        Bukkit.getOnlinePlayers().forEach(this::flushAll);
     }
 }

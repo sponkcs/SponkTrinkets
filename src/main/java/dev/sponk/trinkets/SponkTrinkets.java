@@ -41,6 +41,7 @@ public final class SponkTrinkets extends JavaPlugin implements Listener {
 
         this.smokeTask = new SmokeTask(this);
         smokeTask.runTaskTimer(this, 1L, SmokeTask.PERIOD);
+        getServer().getPluginManager().registerEvents(smokeTask, this);
 
         SponkTrinketsCommand command = new SponkTrinketsCommand(this);
         PluginCommand cmd = getCommand("sponktrinkets");
