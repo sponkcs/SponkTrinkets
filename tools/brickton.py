@@ -55,6 +55,14 @@ label = lab.resize((LBL_W, LBL_H), Image.LANCZOS)
 br_atlas = Image.new("RGBA", (256, 512), (0, 0, 0, 0))
 br_atlas.paste(label, (0, 0))
 br_atlas.paste(Image.new("RGB", (16, 16), BR_CREAM_DK), (0, 320))          # label edges
+# end cap for the brick logo: the vanilla brick item's back end runs into the edge of its 16x16 texture and
+# looks cut off on the pack, so a 2x6 pixel cap (own pixels) closes it one pixel further out
+_cap = [[None, (127, 62, 44), (127, 62, 44), (127, 62, 44), (127, 62, 44), (45, 22, 16)],      # texture column 15
+        [None, None, (45, 22, 16), (45, 22, 16), (45, 22, 16), None]]                          # one past the edge
+for cx, column in enumerate(_cap):
+    for cy, colour in enumerate(column):
+        if colour:
+            br_atlas.putpixel((16 + cx, 320 + cy), colour + (255,))
 br_atlas.save(TEX / "brickton_family_label.png")
 
 
@@ -97,8 +105,13 @@ def plate(x0, y0, x1, y1, uv, rotation=None):
 body_label = plate(4.25, 2.0, 11.75, 7.0, br_luv(0, 0, LBL_W, LBL_H))
 # logo: Minecraft's own brick item texture ("minecraft:item/brick", from the player's game) on the bricks,
 # above the label. Only its south face is drawn and the texture's transparent pixels stay see-through.
-brick_logo = {"from": [5.75, 6.9, Z1], "to": [10.25, 11.0, Z1 + 0.05], "faces": {
+LOGO_X0, LOGO_Y1, LOGO_W, LOGO_H = 5.75, 11.0, 4.5, 4.1      # 16x16 texture over 4.5 x 4.1 units
+brick_logo = {"from": [LOGO_X0, LOGO_Y1 - LOGO_H, Z1], "to": [LOGO_X0 + LOGO_W, LOGO_Y1, Z1 + 0.05], "faces": {
     "south": {"uv": [0, 0, 16, 16], "texture": "#brick_item"}}}
+_px, _py = LOGO_W / 16, LOGO_H / 16
+logo_cap = {"from": [round(LOGO_X0 + 15 * _px, 4), round(LOGO_Y1 - 11 * _py, 4), Z1 + 0.05],
+            "to": [round(LOGO_X0 + 17 * _px, 4), round(LOGO_Y1 - 5 * _py, 4), Z1 + 0.06], "faces": {
+    "south": {"uv": br_luv(16, 320, 2, 6), "texture": "#label"}}}
 
 # cork tip, light red paper, regular length
 build_cigarette("brickton_family", {
@@ -115,7 +128,7 @@ BR_TEX = {"brick": "minecraft:block/bricks",
 
 MODELS["brickton_family_pack"] = {
     "textures": BR_TEX,
-    "elements": [brick_box(Y0, Y1), brick_logo, body_label],
+    "elements": [brick_box(Y0, Y1), brick_logo, logo_cap, body_label],
     "display": PACK_DISPLAY, "gui_light": "front",
 }
 _hinge = {"angle": -45, "axis": "x", "origin": [8, LID, Z0]}
@@ -123,6 +136,6 @@ _br_lid = brick_box(LID, Y1, rotation=_hinge)
 _br_lid["faces"]["down"] = {"uv": [0, 0, 16, 16], "texture": "#inside", "rotation": 90}
 MODELS["brickton_family_pack_open"] = {
     "textures": BR_TEX,
-    "elements": [brick_box(Y0, LID, open_top=True), brick_logo, body_label, _br_lid] + tips,     # the 7-6-7 filter tops from the Darkvale open pack, re-textured via "#cig"
+    "elements": [brick_box(Y0, LID, open_top=True), brick_logo, logo_cap, body_label, _br_lid] + tips,     # the 7-6-7 filter tops from the Darkvale open pack, re-textured via "#cig"
     "display": PACK_DISPLAY, "gui_light": "front",
 }
