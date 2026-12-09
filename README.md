@@ -54,8 +54,8 @@ Messages show players by their `/nick` (display name); commands take usernames.
 
 - **Brickton Family Cigarettes** (`brickton_family`): flip-top pack clad in Minecraft's own brick texture (taken from
   each player's game, so it matches their texture pack; nothing of Mojang's is copied into this pack), with a cream
-  "BRICKTON / FAMILY CIGARETTES" label whose logo is the vanilla brick item. Regular cigarettes with a cork tip and light red paper.
-  20 per pack. (The preview uses stand-in brick textures from `tools/standins`.)
+  "BRICKTON / FAMILY CIGARETTES" label and the vanilla brick item (also from the player's game) above it as the logo. Regular cigarettes with a cork tip and light red paper.
+  20 per pack. (The preview uses a stand-in brick texture from `tools/standins`.)
 
 ![Brickton Family Cigarettes](docs/brickton.png)
 

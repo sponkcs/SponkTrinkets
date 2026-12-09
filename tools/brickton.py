@@ -1,6 +1,6 @@
 # Brickton Family Cigarettes: flip-top pack (Darkvale shape) clad in Minecraft's own brick texture
 # ("minecraft:block/bricks": supplied by each player's game, so it follows their texture pack; nothing of Mojang's
-# is copied into this pack), with a cream label on the front and the vanilla brick item as its logo.
+# is copied into this pack), with a cream label and the vanilla brick item above it as the logo.
 # Exec'd from make_pack.py (shares its namespace).
 BR_RED = (150, 44, 34)
 BR_RED_DK = (104, 26, 20)
@@ -26,7 +26,7 @@ def br_center(d, text, f, cx, y, fill):
     d.text((cx - (r - l) / 2 - l, y - t), text, font=f, fill=fill)
 
 
-def br_house(d, cx, base_y, w, colour):
+def br_house_unused(d, cx, base_y, w, colour):
     """Little brick house: the family home."""
     h = w * 0.55
     d.rectangle((cx - w / 2, base_y - h, cx + w / 2, base_y), fill=colour)
@@ -37,19 +37,19 @@ def br_house(d, cx, base_y, w, colour):
 
 
 # label: 7.5 x 6.5 units on the body, drawn at 32 px/unit, 4x supersampled
-LBL_W, LBL_H = 240, 208
+LBL_W, LBL_H = 240, 160          # cream label: 7.5 x 5 units at 32 px/unit, drawn 4x and shrunk
 s4 = 4
-lab = Image.new("RGB", (LBL_W * s4, LBL_H * s4), BR_CREAM)
-ld = ImageDraw.Draw(lab)
 LW, LHh = LBL_W * s4, LBL_H * s4
+lab = Image.new("RGB", (LW, LHh), BR_CREAM)
+ld = ImageDraw.Draw(lab)
 ld.rectangle((0, 0, LW - 1, LHh - 1), outline=BR_RED_DK, width=s4 * 6)
 ld.rectangle((s4 * 12, s4 * 12, LW - s4 * 12, LHh - s4 * 12), outline=BR_RED, width=s4 * 2)
-br_center(ld, "BRICKTON", br_fit(BR_SERIF, "BRICKTON", LW * 0.80, LHh * 0.22), LW / 2, LHh * 0.40, BR_RED_DK)
-ld.line((LW * 0.18, LHh * 0.64, LW * 0.82, LHh * 0.64), fill=BR_RED, width=s4 * 3)
-br_center(ld, "FAMILY CIGARETTES", br_fit(BR_SANS_B, "FAMILY CIGARETTES", LW * 0.74, LHh * 0.09),
-          LW / 2, LHh * 0.70, BR_RED)
-br_center(ld, "20 · CORK TIP", br_fit(BR_SANS_B, "20 · CORK TIP", LW * 0.40, LHh * 0.065),
-          LW / 2, LHh * 0.84, BR_RED_DK)
+br_center(ld, "BRICKTON", br_fit(BR_SERIF, "BRICKTON", LW * 0.80, LHh * 0.30), LW / 2, LHh * 0.14, BR_RED_DK)
+ld.line((LW * 0.18, LHh * 0.50, LW * 0.82, LHh * 0.50), fill=BR_RED, width=s4 * 3)
+br_center(ld, "FAMILY CIGARETTES", br_fit(BR_SANS_B, "FAMILY CIGARETTES", LW * 0.74, LHh * 0.12),
+          LW / 2, LHh * 0.58, BR_RED)
+br_center(ld, "20 · CORK TIP", br_fit(BR_SANS_B, "20 · CORK TIP", LW * 0.40, LHh * 0.085),
+          LW / 2, LHh * 0.77, BR_RED_DK)
 label = lab.resize((LBL_W, LBL_H), Image.LANCZOS)
 
 br_atlas = Image.new("RGBA", (256, 512), (0, 0, 0, 0))
@@ -94,9 +94,10 @@ def plate(x0, y0, x1, y1, uv, rotation=None):
     return e
 
 
-body_label = plate(4.25, 3.0, 11.75, 9.5, br_luv(0, 0, LBL_W, LBL_H))
-# logo: Minecraft's own brick item ("minecraft:item/brick", from the player's game) stuck on the label
-brick_logo = {"from": [6.85, 7.0, Z1 + 0.06], "to": [9.15, 9.3, Z1 + 0.07], "faces": {
+body_label = plate(4.25, 2.0, 11.75, 7.0, br_luv(0, 0, LBL_W, LBL_H))
+# logo: Minecraft's own brick item texture ("minecraft:item/brick", from the player's game) on the bricks,
+# above the label. Only its south face is drawn and the texture's transparent pixels stay see-through.
+brick_logo = {"from": [5.75, 6.9, Z1], "to": [10.25, 11.0, Z1 + 0.05], "faces": {
     "south": {"uv": [0, 0, 16, 16], "texture": "#brick_item"}}}
 
 # cork tip, light red paper, regular length
@@ -114,7 +115,7 @@ BR_TEX = {"brick": "minecraft:block/bricks",
 
 MODELS["brickton_family_pack"] = {
     "textures": BR_TEX,
-    "elements": [brick_box(Y0, Y1), body_label, brick_logo],
+    "elements": [brick_box(Y0, Y1), brick_logo, body_label],
     "display": PACK_DISPLAY, "gui_light": "front",
 }
 _hinge = {"angle": -45, "axis": "x", "origin": [8, LID, Z0]}
@@ -122,6 +123,6 @@ _br_lid = brick_box(LID, Y1, rotation=_hinge)
 _br_lid["faces"]["down"] = {"uv": [0, 0, 16, 16], "texture": "#inside", "rotation": 90}
 MODELS["brickton_family_pack_open"] = {
     "textures": BR_TEX,
-    "elements": [brick_box(Y0, LID, open_top=True), body_label, brick_logo, _br_lid] + tips,     # the 7-6-7 filter tops from the Darkvale open pack, re-textured via "#cig"
+    "elements": [brick_box(Y0, LID, open_top=True), brick_logo, body_label, _br_lid] + tips,     # the 7-6-7 filter tops from the Darkvale open pack, re-textured via "#cig"
     "display": PACK_DISPLAY, "gui_light": "front",
 }

@@ -3,3 +3,6 @@ build/
 sponktrinkets-resourcepack/
 /*.zip
 __pycache__/
+
+# preview-only stand-in made from a screenshot of the vanilla brick item: not ours to publish
+tools/standins/item/
