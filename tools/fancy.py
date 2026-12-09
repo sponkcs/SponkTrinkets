@@ -459,8 +459,8 @@ FANCY = {
                      "paper": (246, 244, 238), "filter_end": (206, 150, 96), "filter_end_hi": (186, 128, 76)},
                     dict(filter_len=2.8, band_len=0.35, paper_full=6.8)),
     "pandamonium": (panda_front, (214, 178, 106), (28, 46, 104), "PANDAMONIUM", None,
-                    {"filter": (204, 150, 80), "filter_speck": (178, 120, 56), "band": (176, 132, 60), "band_hi": (214, 170, 90),
-                     "paper": (250, 250, 246), "filter_end": (214, 160, 96), "filter_end_hi": (190, 136, 76)},
+                    {"filter": (150, 222, 140), "filter_speck": (128, 204, 118), "band": (176, 132, 60), "band_hi": (214, 170, 90),
+                     "paper": (250, 250, 246), "filter_end": (160, 228, 150), "filter_end_hi": (120, 196, 110)},   # light green filter
                     dict(filter_len=2.8, band_len=0.25, paper_full=6.8)),
     "kung_puff": (kung_front, (0, 146, 146), (252, 252, 250), "Kung Puff", "/usr/share/fonts/truetype/dejavu/DejaVuSans-BoldOblique.ttf",
                   {"filter": (214, 160, 96), "filter_speck": (186, 128, 70), "band": (0, 146, 146), "band_hi": (90, 200, 196),
