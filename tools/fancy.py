@@ -177,20 +177,88 @@ def palm(d, x, base, h, col):
             d.line((pts[i], pts[i + 1]), fill=col, width=max(2, int(h * 0.07 * (1 - i / 9))))
 
 
-def panda_side(d, cx, base, s):
-    """A panda standing proud on all fours, side view."""
-    black, white = (22, 20, 24), (250, 248, 240)
-    for lx in (-0.55, -0.25, 0.25, 0.55):                                      # legs
-        d.rounded_rectangle((cx + lx * s - s * 0.12, base - s * 0.5, cx + lx * s + s * 0.12, base), radius=s * 0.06,
-                            fill=black)
-    d.ellipse((cx - s * 0.8, base - s * 1.05, cx + s * 0.7, base - s * 0.35), fill=white)          # body
-    d.chord((cx - s * 0.25, base - s * 1.08, cx + s * 0.35, base - s * 0.32), 0, 360, fill=black)    # shoulder band
-    d.ellipse((cx + s * 0.45, base - s * 1.3, cx + s * 1.05, base - s * 0.72), fill=white)          # head
-    d.ellipse((cx + s * 0.5, base - s * 1.4, cx + s * 0.7, base - s * 1.2), fill=black)             # ears
-    d.ellipse((cx + s * 0.8, base - s * 1.42, cx + s * 1.0, base - s * 1.22), fill=black)
-    d.ellipse((cx + s * 0.78, base - s * 1.12, cx + s * 0.94, base - s * 0.94), fill=black)         # eye patch
-    d.ellipse((cx + s * 0.98, base - s * 0.98, cx + s * 1.1, base - s * 0.88), fill=black)          # nose
-    d.ellipse((cx - s * 0.92, base - s * 0.86, cx - s * 0.74, base - s * 0.7), fill=white)          # tail
+def panda_side(im, cx, base, s):
+    """Pandamonium mascot: a panda standing proud on all fours, side view, chewing a bamboo sprig.
+    Drawn on its own layer, then given a navy outline and a soft ground shadow."""
+    black, black_far, white, shade = (24, 22, 28, 255), (52, 50, 58, 255), (252, 250, 244, 255), (214, 210, 204, 255)
+    W4, H4 = im.size
+    layer = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+
+    def leg(x, top, w, colour):
+        d.rounded_rectangle((x - w / 2, top, x + w / 2, base - s * 0.04), radius=w * 0.45, fill=colour)
+        d.ellipse((x - w * 0.62, base - s * 0.14, x + w * 0.7, base + s * 0.01), fill=colour)        # paw
+
+    leg(cx - s * 0.42, base - s * 0.62, s * 0.2, black_far)                       # far legs
+    leg(cx + s * 0.42, base - s * 0.62, s * 0.2, black_far)
+    d.ellipse((cx - s * 0.92, base - s * 1.08, cx + s * 0.62, base - s * 0.34), fill=white)               # body
+    d.chord((cx - s * 0.92, base - s * 0.86, cx + s * 0.62, base - s * 0.34), 10, 170, fill=shade)       # belly shade
+    d.ellipse((cx - s * 1.0, base - s * 0.92, cx - s * 0.84, base - s * 0.76), fill=white)                # tail
+    d.ellipse((cx - s * 0.86, base - s * 0.92, cx - s * 0.3, base - s * 0.36), fill=black)               # hind thigh
+    leg(cx - s * 0.6, base - s * 0.62, s * 0.24, black)
+    d.ellipse((cx - s * 0.02, base - s * 1.12, cx + s * 0.5, base - s * 0.44), fill=black)               # shoulder band
+    leg(cx + s * 0.27, base - s * 0.7, s * 0.25, black)                           # near front leg
+    # head, held high on a short neck
+    hx, hy, hr = cx + s * 0.8, base - s * 1.26, s * 0.33
+    d.ellipse((cx + s * 0.3, base - s * 1.3, cx + s * 0.85, base - s * 0.78), fill=white)                # neck
+    d.ellipse((cx + s * 0.06, base - s * 1.14, cx + s * 0.5, base - s * 0.5), fill=black)                # band over it
+    d.ellipse((hx - hr * 1.0, hy - hr * 1.22, hx - hr * 0.38, hy - hr * 0.6), fill=black)                # ears
+    d.ellipse((hx - hr * 0.2, hy - hr * 1.34, hx + hr * 0.42, hy - hr * 0.72), fill=black)
+    d.ellipse((hx - hr, hy - hr, hx + hr, hy + hr * 0.92), fill=white)
+    d.ellipse((hx + hr * 0.4, hy - hr * 0.02, hx + hr * 1.28, hy + hr * 0.64), fill=white)               # muzzle
+    pw, ph = int(hr * 0.5), int(hr * 0.74)                                                                  # eye patch
+    patch = Image.new("RGBA", (pw, ph), (0, 0, 0, 0))
+    ImageDraw.Draw(patch).ellipse((0, 0, pw - 1, ph - 1), fill=black)
+    patch = patch.rotate(-32, resample=Image.BICUBIC, expand=True)
+    ex, ey = hx + hr * 0.32, hy - hr * 0.12
+    layer.alpha_composite(patch, (int(ex - patch.width / 2), int(ey - patch.height / 2)))
+    d = ImageDraw.Draw(layer)
+    d.ellipse((ex - hr * 0.06, ey - hr * 0.16, ex + hr * 0.12, ey + hr * 0.02), fill=white)              # eye shine
+    d.ellipse((hx + hr * 1.06, hy - hr * 0.02, hx + hr * 1.36, hy + hr * 0.22), fill=black)              # nose
+    d.arc((hx + hr * 0.62, hy + hr * 0.16, hx + hr * 1.2, hy + hr * 0.58), 20, 120, fill=black, width=max(2, int(s * 0.02)))
+    # bamboo sprig in its mouth
+    g, g_dk = (110, 170, 70, 255), (60, 110, 40, 255)
+    bx0, by0, bx1, by1 = hx + hr * 0.7, hy + hr * 0.42, hx + hr * 2.2, hy - hr * 0.15
+    d.line((bx0, by0, bx1, by1), fill=g, width=int(s * 0.055))
+    d.line(((bx0 + bx1) / 2 - s * 0.01, (by0 + by1) / 2 - s * 0.03, (bx0 + bx1) / 2 + s * 0.01, (by0 + by1) / 2 + s * 0.03),
+           fill=g_dk, width=max(2, int(s * 0.02)))
+    for k, (dx, dy) in enumerate(((0.25, -0.28), (0.4, 0.05))):
+        x0, y0 = bx1 - hr * 0.2 * k, by1 + hr * 0.1 * k
+        d.polygon([(x0, y0), (x0 + hr * dx * 1.6, y0 + hr * dy * 1.6 - hr * 0.08), (x0 + hr * dx * 2.4, y0 + hr * dy * 2.4)],
+                  fill=g)
+
+    # navy outline around the whole panda, and a soft shadow on the sand
+    alpha = layer.getchannel("A").point(lambda v: 255 if v > 40 else 0)
+    outline = alpha.filter(ImageFilter.MaxFilter(int(s * 0.045) | 1))
+    shadow = Image.new("L", im.size, 0)
+    ImageDraw.Draw(shadow).ellipse((cx - s * 1.0, base - s * 0.06, cx + s * 1.0, base + s * 0.1), fill=110)
+    im.alpha_composite(Image.composite(Image.new("RGBA", im.size, (90, 60, 30, 255)), Image.new("RGBA", im.size, (0, 0, 0, 0)),
+                                       shadow.filter(ImageFilter.GaussianBlur(s * 0.05))))
+    im.alpha_composite(Image.composite(Image.new("RGBA", im.size, NAVY + (255,)), Image.new("RGBA", im.size, (0, 0, 0, 0)),
+                                       outline))
+    im.alpha_composite(layer)
+
+
+def arched_wordmark(im, text, cx, cy, width, height, colour, outline):
+    """Letters set on a gentle arch with an outline and drop shadow, like a classic tobacco wordmark."""
+    f = fz_fit(F_SERIF_B, text, width * 0.92, height)
+    total = sum(f.getlength(c) for c in text)
+    R = width * 1.6                                   # arch radius
+    x = -total / 2
+    for c in text:
+        cw = f.getlength(c)
+        mid = x + cw / 2
+        a = mid / R                                   # radians along the arch
+        px, py = cx + R * _m.sin(a), cy + R - R * _m.cos(a)
+        glyph = Image.new("RGBA", (int(cw * 2 + 40), int(height * 2)), (0, 0, 0, 0))
+        gd = ImageDraw.Draw(glyph)
+        gx, gy = glyph.width / 2, glyph.height / 2
+        gd.text((gx + height * 0.05, gy + height * 0.06), c, font=f, fill=(90, 60, 20, 150), anchor="mm")       # shadow
+        gd.text((gx, gy), c, font=f, fill=colour, anchor="mm", stroke_width=max(2, int(height * 0.06)),
+                stroke_fill=outline)
+        glyph = glyph.rotate(-_m.degrees(a), resample=Image.BICUBIC)
+        im.alpha_composite(glyph, (int(px - glyph.width / 2), int(py - glyph.height / 2)))
+        x += cw
 
 
 def panda_front(w, h, back=False):
@@ -199,7 +267,8 @@ def panda_front(w, h, back=False):
     im = gradient(W4, H4, (232, 202, 126), (204, 166, 92), seed=31).convert("RGBA")
     d = ImageDraw.Draw(im)
     seam_line(d, W4, H4)
-    fz_text(d, "PANDAMONIUM", fz_fit(F_SERIF_B, "PANDAMONIUM", W4 * 0.88, H4 * 0.08), W4 / 2, H4 * 0.075, NAVY)
+    arched_wordmark(im, "PANDAMONIUM", W4 / 2, H4 * 0.105, W4 * 0.9, H4 * 0.085, NAVY + (255,), (250, 236, 190, 255))
+    d = ImageDraw.Draw(im)
     fz_text(d, "TURKISH & DOMESTIC BAMBOO BLEND", fz_fit(F_COND_B, "TURKISH & DOMESTIC BAMBOO BLEND", W4 * 0.74, H4 * 0.03),
             W4 / 2, H4 * 0.18, NAVY)
     if not back:
@@ -212,12 +281,14 @@ def panda_front(w, h, back=False):
         palm(d, W4 * 0.86, horizon, H4 * 0.24, (60, 80, 40))
         palm(d, W4 * 0.12, horizon, H4 * 0.17, (60, 80, 40))
         d.rectangle((0, horizon, W4, H4 * 0.86), fill=(214, 178, 106))
-        panda_side(d, W4 * 0.42, H4 * 0.8, W4 * 0.32)
+        panda_side(im, W4 * 0.4, H4 * 0.82, W4 * 0.3)
+        d = ImageDraw.Draw(im)
         d.rectangle((0, H4 * 0.88, W4, H4), fill=NAVY)
         fz_text(d, "BAMBOO FILTERS", fz_fit(F_SERIF_B, "BAMBOO FILTERS", W4 * 0.6, H4 * 0.045), W4 / 2, H4 * 0.905,
                 (240, 220, 160))
     else:
-        panda_side(d, W4 * 0.42, H4 * 0.66, W4 * 0.24)
+        panda_side(im, W4 * 0.4, H4 * 0.68, W4 * 0.24)
+        d = ImageDraw.Draw(im)
         fz_text(d, "Choosy pandas choose Pandamonium", fz_fit(F_SERIF_B, "Choosy pandas choose Pandamonium", W4 * 0.84,
                 H4 * 0.035), W4 / 2, H4 * 0.78, NAVY)
     return im.convert("RGB").resize((w, h), Image.LANCZOS)
