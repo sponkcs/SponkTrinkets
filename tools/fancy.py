@@ -163,57 +163,96 @@ def dragon_front(w, h, back=False):
 NAVY = (28, 46, 104)
 
 
-def panda_face(im, cx, cy, s):
-    """Pandamonium logo: just the panda's face, in its little tiara, munching a bamboo leaf. s = face width."""
-    black, white = (26, 24, 30, 255), (252, 250, 244, 255)
-    green = (104, 168, 72, 255)
+def circle_text(im, text, cx, cy, R, f, colour, top=True, spread=1.0):
+    """Text set around a circle: along the top (reading clockwise) or the bottom (reading left to right)."""
+    widths = [f.getlength(c) for c in text]
+    total = sum(widths) * spread
+    a = -total / 2
+    for c, w in zip(text, widths):
+        mid = (a + w * spread / 2) / R                      # radians from the top/bottom centre
+        if top:
+            px, py, rot = cx + R * _m.sin(mid), cy - R * _m.cos(mid), -_m.degrees(mid)
+        else:
+            px, py, rot = cx - R * _m.sin(-mid), cy + R * _m.cos(mid), _m.degrees(mid)
+        g = Image.new("RGBA", (int(w * 3 + 20), int(f.size * 2.2)), (0, 0, 0, 0))
+        ImageDraw.Draw(g).text((g.width / 2, g.height / 2), c, font=f, fill=colour, anchor="mm")
+        g = g.rotate(rot, resample=Image.BICUBIC)
+        im.alpha_composite(g, (int(px - g.width / 2), int(py - g.height / 2)))
+        a += w * spread
+
+
+def panda_badge(im, cx, cy, R):
+    """Pandamonium logo: round badge, bold flat panda in a little tiara, smoking a bamboo stalk."""
+    black, white, cream = (26, 24, 30, 255), (252, 250, 244, 255), (250, 238, 206, 255)
+    jade, jade_dk = (34, 132, 98, 255), (22, 100, 74, 255)
+    d = ImageDraw.Draw(im)
+    d.ellipse((cx - R, cy - R, cx + R, cy + R), fill=NAVY + (255,))                       # outer rim
+    d.ellipse((cx - R * 0.95, cy - R * 0.95, cx + R * 0.95, cy + R * 0.95), fill=cream)   # text ring
+    d.ellipse((cx - R * 0.66, cy - R * 0.66, cx + R * 0.66, cy + R * 0.66), fill=jade)    # inner disc
+    f = fz_fit(F_SERIF_B, "PANDAMONIUM", R * 3.0, R * 0.19)
+    circle_text(im, "PANDAMONIUM", cx, cy, R * 0.8, f, NAVY + (255,), top=True, spread=1.08)
+    f2 = fz_fit(F_SANS_B, "BAMBOO BLEND", R * 2.0, R * 0.12)
+    circle_text(im, "BAMBOO BLEND", cx, cy, R * 0.81, f2, NAVY + (255,), top=False, spread=1.25)
+    for sx in (-1, 1):                                                                    # side dots
+        d.ellipse((cx + sx * R * 0.8 - R * 0.035, cy - R * 0.035, cx + sx * R * 0.8 + R * 0.035, cy + R * 0.035),
+                  fill=jade_dk)
+
+    # the panda, clipped to the inner disc
     layer = Image.new("RGBA", im.size, (0, 0, 0, 0))
-    d = ImageDraw.Draw(layer)
-    u = s / 5.4
-    # head
-    hx, hy, hr = cx, cy, 2.5 * u
-    for ex in (-1, 1):                                                                              # ears
-        d.ellipse((hx + ex * 1.75 * u - 0.95 * u, hy - 2.55 * u, hx + ex * 1.75 * u + 0.95 * u, hy - 0.75 * u), fill=black)
-    d.ellipse((hx - hr * 1.08, hy - hr, hx + hr * 1.08, hy + hr * 0.88), fill=white)
-    for ex in (-1, 1):                                                                              # eye patches
-        pw, ph = int(1.15 * u), int(1.6 * u)
+    ld = ImageDraw.Draw(layer)
+    u = R / 10
+    hx, hy = cx - 0.4 * u, cy - 0.6 * u
+    ld.ellipse((cx - 6.2 * u, cy + 2.6 * u, cx + 6.2 * u, cy + 12 * u), fill=black)                    # shoulders
+    for ex in (-1, 1):                                                                                  # ears
+        ld.ellipse((hx + ex * 3.0 * u - 1.6 * u, hy - 4.6 * u, hx + ex * 3.0 * u + 1.6 * u, hy - 1.4 * u), fill=black)
+    ld.ellipse((hx - 4.2 * u, hy - 3.8 * u, hx + 4.2 * u, hy + 3.6 * u), fill=white)                   # head
+    for ex in (-1, 1):                                                                                  # eye patches
+        pw, ph = int(1.9 * u), int(2.6 * u)
         p = Image.new("RGBA", (pw, ph), (0, 0, 0, 0))
         ImageDraw.Draw(p).ellipse((0, 0, pw - 1, ph - 1), fill=black)
-        p = p.rotate(ex * 32, resample=Image.BICUBIC, expand=True)
-        px, py = hx + ex * 0.95 * u, hy - 0.05 * u
+        p = p.rotate(ex * 38, resample=Image.BICUBIC, expand=True)
+        px, py = hx + ex * 1.55 * u, hy + 0.1 * u
         layer.alpha_composite(p, (int(px - p.width / 2), int(py - p.height / 2)))
-    d = ImageDraw.Draw(layer)
-    for ex in (-1, 1):
-        px, py = hx + ex * 0.92 * u, hy - 0.2 * u
-        d.ellipse((px - 0.28 * u, py - 0.28 * u, px + 0.28 * u, py + 0.28 * u), fill=white)
-        d.ellipse((px - 0.18 * u, py - 0.16 * u, px + 0.14 * u, py + 0.16 * u), fill=black)
-        d.ellipse((px - 0.13 * u, py - 0.13 * u, px - 0.02 * u, py - 0.02 * u), fill=white)        # shine
-    d.ellipse((hx - 0.38 * u, hy + 0.55 * u, hx + 0.38 * u, hy + 0.95 * u), fill=black)            # nose
-    d.ellipse((hx - 0.36 * u, hy + 1.1 * u, hx + 0.36 * u, hy + 1.5 * u), fill=(150, 56, 66, 255))  # munching mouth
-    # a bamboo leaf sticking out of its mouth
-    d.polygon([(hx + 0.2 * u, hy + 1.3 * u), (hx + 1.3 * u, hy + 1.0 * u), (hx + 2.3 * u, hy + 1.5 * u),
-               (hx + 1.2 * u, hy + 1.6 * u)], fill=green)
-    # little tiara between the ears
-    tiara = Image.new("RGBA", im.size, (0, 0, 0, 0))
-    td = ImageDraw.Draw(tiara)
-    ty = hy - hr * 0.82
-    td.chord((hx - 1.5 * u, ty - 0.5 * u, hx + 1.5 * u, ty + 0.9 * u), 190, 350, fill=(255, 255, 255, 255))   # band
-    for k, (dx, h) in enumerate(((-1.0, 0.75), (-0.5, 1.05), (0.0, 1.45), (0.5, 1.05), (1.0, 0.75))):         # points
+        ld = ImageDraw.Draw(layer)
+        # half-lidded, relaxed eyes
+        ld.chord((px - 0.45 * u, py - 0.5 * u, px + 0.45 * u, py + 0.4 * u), 0, 180, fill=white)
+    ld.ellipse((hx - 0.55 * u, hy + 1.35 * u, hx + 0.55 * u, hy + 1.95 * u), fill=black)               # nose
+    # bamboo "cigarette" from the corner of its mouth, glowing tip and a curl of smoke
+    bx0, by0, bx1, by1 = hx + 0.6 * u, hy + 2.6 * u, hx + 5.4 * u, hy + 1.2 * u
+    ld.line((bx0, by0, bx1, by1), fill=(110, 176, 74, 255), width=int(0.75 * u))
+    for t in (0.35, 0.7):
+        x, y = bx0 + (bx1 - bx0) * t, by0 + (by1 - by0) * t
+        ld.line((x - 0.1 * u, y - 0.4 * u, x + 0.1 * u, y + 0.4 * u), fill=(60, 112, 44, 255), width=int(0.22 * u))
+    ld.ellipse((bx1 - 0.4 * u, by1 - 0.4 * u, bx1 + 0.4 * u, by1 + 0.4 * u), fill=(255, 128, 36, 255))
+    for k in range(3):
+        sx, sy = bx1 + 0.4 * u + k * 0.25 * u, by1 - 1.2 * u - k * 1.5 * u
+        ld.arc((sx - 0.9 * u, sy - 0.75 * u, sx + 0.9 * u, sy + 0.75 * u), 90 if k % 2 else 270, 270 if k % 2 else 90,
+               fill=cream, width=int(0.32 * u))
+    # paw holding it, coming up from the shoulders
+    ld.ellipse((hx + 2.6 * u, hy + 1.9 * u, hx + 4.6 * u, hy + 3.9 * u), fill=black)
+    ld.rectangle((hx + 2.8 * u, hy + 3.0 * u, hx + 4.4 * u, hy + 7.0 * u), fill=black)
+    # little tiara
+    tl = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    td = ImageDraw.Draw(tl)
+    ty = hy - 3.3 * u
+    td.chord((hx - 2.0 * u, ty - 0.6 * u, hx + 2.0 * u, ty + 1.2 * u), 190, 350, fill=(255, 255, 255, 255))
+    for dx, h in ((-1.3, 1.0), (-0.65, 1.35), (0.0, 1.8), (0.65, 1.35), (1.3, 1.0)):
         x = hx + dx * u
-        td.polygon([(x - 0.28 * u, ty + 0.05 * u), (x, ty - h * u), (x + 0.28 * u, ty + 0.05 * u)], fill=(255, 255, 255, 255))
-        td.ellipse((x - 0.13 * u, ty - h * u - 0.13 * u, x + 0.13 * u, ty - h * u + 0.13 * u), fill=(255, 255, 255, 255))
-    tmask = tiara.getchannel("A")
-    layer.alpha_composite(gold_layer(im.size, tmask, seed=3))
-    d = ImageDraw.Draw(layer)
-    for dx, col in ((-0.5, (120, 200, 255, 255)), (0.0, (255, 90, 150, 255)), (0.5, (120, 200, 255, 255))):  # gems
-        x, y = hx + dx * u, ty - 0.15 * u
-        r = 0.2 * u if dx == 0 else 0.15 * u
-        d.ellipse((x - r, y - r, x + r, y + r), fill=col)
-
-    alpha = layer.getchannel("A").point(lambda v: 255 if v > 40 else 0)
-    outline = alpha.filter(ImageFilter.MaxFilter(int(u * 0.3) | 1))
-    empty = Image.new("RGBA", im.size, (0, 0, 0, 0))
-    im.alpha_composite(Image.composite(Image.new("RGBA", im.size, NAVY + (255,)), empty, outline))
+        td.polygon([(x - 0.36 * u, ty + 0.1 * u), (x, ty - h * u), (x + 0.36 * u, ty + 0.1 * u)], fill=(255, 255, 255, 255))
+        td.ellipse((x - 0.17 * u, ty - h * u - 0.17 * u, x + 0.17 * u, ty - h * u + 0.17 * u), fill=(255, 255, 255, 255))
+    layer.alpha_composite(gold_layer(im.size, tl.getchannel("A"), seed=3))
+    ld = ImageDraw.Draw(layer)
+    for dx, col in ((-0.65, (120, 200, 255, 255)), (0.0, (255, 90, 150, 255)), (0.65, (120, 200, 255, 255))):
+        x, y, r = hx + dx * u, ty - 0.2 * u, (0.26 if dx == 0 else 0.2) * u
+        ld.ellipse((x - r, y - r, x + r, y + r), fill=col)
+    clip = Image.new("L", im.size, 0)
+    ImageDraw.Draw(clip).ellipse((cx - R * 0.66, cy - R * 0.66, cx + R * 0.66, cy + R * 0.66), fill=255)
+    # let the ears and tiara pop out over the ring, like a sticker; the body stays inside
+    pop = Image.new("L", im.size, 0)
+    ImageDraw.Draw(pop).rectangle((cx - R, cy - R, cx + R, hy - 1.0 * u), fill=255)
+    from PIL import ImageChops
+    keep = ImageChops.lighter(clip, ImageChops.multiply(pop, layer.getchannel("A")))
+    layer.putalpha(ImageChops.multiply(layer.getchannel("A"), keep))
     im.alpha_composite(layer)
 
 
@@ -250,13 +289,13 @@ def panda_front(w, h, back=False):
     fz_text(d, "TURKISH & DOMESTIC BAMBOO BLEND", fz_fit(F_COND_B, "TURKISH & DOMESTIC BAMBOO BLEND", W4 * 0.74, H4 * 0.03),
             W4 / 2, H4 * 0.18, NAVY)
     if not back:
-        panda_face(im, W4 / 2, H4 * 0.6, W4 * 0.66)
+        panda_badge(im, W4 / 2, H4 * 0.585, W4 * 0.42)
         d = ImageDraw.Draw(im)
         d.rectangle((0, H4 * 0.88, W4, H4), fill=NAVY)
         fz_text(d, "BAMBOO FILTERS", fz_fit(F_SERIF_B, "BAMBOO FILTERS", W4 * 0.6, H4 * 0.045), W4 / 2, H4 * 0.905,
                 (240, 220, 160))
     else:
-        panda_face(im, W4 / 2, H4 * 0.58, W4 * 0.46)
+        panda_badge(im, W4 / 2, H4 * 0.56, W4 * 0.32)
         d = ImageDraw.Draw(im)
         fz_text(d, "Choosy pandas choose Pandamonium", fz_fit(F_SERIF_B, "Choosy pandas choose Pandamonium", W4 * 0.84,
                 H4 * 0.035), W4 / 2, H4 * 0.78, NAVY)
