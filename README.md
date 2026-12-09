@@ -37,7 +37,8 @@ re-run.
     /sponktrinkets reload                              reload config.yml (op)
     /sponktrinkets pack [player]                       resend the resource pack (op)
 
-Item ids: `flip_lighter`, `flip_lighter_purple`, and for each brand: `<brand>_pack`, `<brand>_cigarette`, `<brand>_butt`.
+Item ids: `flip_lighter`, `flip_lighter_purple`, the mythic lighters (`flip_lighter_inferno`, `flip_lighter_frostbite`,
+`flip_lighter_voidheart`, `flip_lighter_soulfire`, `flip_lighter_stormcaller`), and for each brand: `<brand>_pack`, `<brand>_cigarette`, `<brand>_butt`.
 Messages show players by their `/nick` (display name); commands take usernames.
 
 ## Brands
@@ -85,6 +86,22 @@ Steel (`flip_lighter`) and purple (`flip_lighter_purple`, #522659). Both work th
   `lighter.trick-speed` in `config.yml` speeds them up or slows them down.
 
 ![lighter tricks](docs/lighter_tricks.gif)
+
+### Mythic lighters
+Five flip lighters with their own case art, coloured flame and particles (at the flame, a burst when struck, and a
+trail behind every trick), an enchanted glint, and "✦ MYTHIC ✦" lore. Same controls as the others.
+
+| Lighter | id | Flame | Particles |
+|---|---|---|---|
+| Inferno Drake | `flip_lighter_inferno` | crimson | embers, lava drips |
+| Frostbite | `flip_lighter_frostbite` | icy white | snowflakes, frost |
+| Voidheart | `flip_lighter_voidheart` | violet | portal swirl |
+| Soulfire | `flip_lighter_soulfire` | soul-blue | soul flames, rising souls |
+| Stormcaller | `flip_lighter_stormcaller` | white-gold | electric sparks |
+
+![mythic lighters](docs/mythic_lighters.png)
+
+Case art and flames: `tools/mythic.py`. Particles and sounds: `smoking/MythicEffects.java`.
 - A lit lighter goes out when you put it away in your inventory, drop it or log out.
 
 Settings under `lighter:` in `config.yml`.

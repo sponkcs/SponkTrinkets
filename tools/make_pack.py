@@ -419,21 +419,25 @@ for _name, _cols in LIGHTER_FINISHES.items():
     make_lighter_atlas(_name, *_cols)
 
 # animated flame: 4 frames of 16x32, stacked
-flame = Image.new("RGBA", (16, 128), (0, 0, 0, 0))
-fd = ImageDraw.Draw(flame)
-for f, (sway, tall) in enumerate([(0, 0), (1, 2), (0, 1), (-1, 3)]):
-    oy = f * 32
-    big = Image.new("RGBA", (64, 128), (0, 0, 0, 0))
-    bd = ImageDraw.Draw(big)
-    top = 10 + tall * 4
-    bd.ellipse((14 + sway * 3, top, 50 + sway * 3, 124), fill=(255, 120, 20, 170))
-    bd.ellipse((20 + sway * 2, top + 22, 44 + sway * 2, 122), fill=(255, 196, 64, 230))
-    bd.ellipse((24 + sway, top + 46, 40 + sway, 120), fill=(255, 244, 190, 255))
-    bd.ellipse((24, 96, 40, 126), fill=(70, 120, 255, 200))
-    flame.paste(big.resize((16, 32), Image.LANCZOS), (0, oy))
-flame.save(TEX / "flip_lighter_flame.png")
-(TEX / "flip_lighter_flame.png.mcmeta").write_text(json.dumps(
-    {"animation": {"frametime": 2, "width": 16, "height": 32, "interpolate": False}}, indent=2))
+def make_flame(name, outer, mid, core, base):
+    flame = Image.new("RGBA", (16, 128), (0, 0, 0, 0))
+    for f, (sway, tall) in enumerate([(0, 0), (1, 2), (0, 1), (-1, 3)]):
+        big = Image.new("RGBA", (64, 128), (0, 0, 0, 0))
+        bd = ImageDraw.Draw(big)
+        top = 10 + tall * 4
+        bd.ellipse((14 + sway * 3, top, 50 + sway * 3, 124), fill=outer + (170,))
+        bd.ellipse((20 + sway * 2, top + 22, 44 + sway * 2, 122), fill=mid + (230,))
+        bd.ellipse((24 + sway, top + 46, 40 + sway, 120), fill=core + (255,))
+        bd.ellipse((24, 96, 40, 126), fill=base + (200,))
+        flame.paste(big.resize((16, 32), Image.LANCZOS), (0, f * 32))
+    flame.save(TEX / f"{name}.png")
+    (TEX / f"{name}.png.mcmeta").write_text(json.dumps(
+        {"animation": {"frametime": 2, "width": 16, "height": 32, "interpolate": False}}, indent=2))
+
+
+make_flame("flip_lighter_flame", (255, 120, 20), (255, 196, 64), (255, 244, 190), (70, 120, 255))
+LIGHTER_FLAME = {name: "flip_lighter_flame" for name in LIGHTER_FINISHES}
+exec((HERE / "mythic.py").read_text())     # the five mythic lighters: case art + coloured flames
 
 
 def u(px):
@@ -492,7 +496,7 @@ lighter_states = {
     "lit": [body, lid_open, chimney, wheel, wick, flame_a, flame_b],
 }
 for finish in LIGHTER_FINISHES:
-    tex = {"lighter": f"sponktrinkets:item/{finish}", "flame": "sponktrinkets:item/flip_lighter_flame",
+    tex = {"lighter": f"sponktrinkets:item/{finish}", "flame": f"sponktrinkets:item/{LIGHTER_FLAME[finish]}",
            "particle": f"sponktrinkets:item/{finish}"}
     for state, els in lighter_states.items():
         MODELS[f"{finish}_{state}"] = {"texture_size": [128, 128], "textures": tex, "elements": els,
@@ -539,4 +543,5 @@ if "--no-preview" not in sys.argv:
     subprocess.run([sys.executable, str(HERE / "preview_paladin.py"), str(RP), str(root / "docs" / "paladin.png")], check=True)
     subprocess.run([sys.executable, str(HERE / "preview_nueclipse.py"), str(RP), str(root / "docs" / "nueclipse.png")], check=True)
     subprocess.run([sys.executable, str(HERE / "preview_brickton.py"), str(RP), str(root / "docs" / "brickton.png")], check=True)
+    subprocess.run([sys.executable, str(HERE / "preview_mythic.py"), str(RP), str(root / "docs" / "mythic_lighters.png")], check=True)
     # the tricks GIF takes a couple of minutes: python3 tools/preview_tricks.py <pack dir> docs/lighter_tricks.gif

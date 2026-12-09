@@ -71,6 +71,7 @@ public final class LighterManager extends BukkitRunnable {
         Location at = SmokeFx.handTip(p, hand);
         p.getWorld().playSound(at, Sound.ITEM_FLINTANDSTEEL_USE, SoundCategory.PLAYERS, 0.6f, 1.4f);
         p.getWorld().spawnParticle(Particle.SMALL_FLAME, at, 3, 0.03, 0.03, 0.03, 0.01);
+        MythicEffects.strike(items.lighterVariant(lighter), at);
     }
 
     public void putOut(Player p, EquipmentSlot hand, ItemStack lighter) {
@@ -128,9 +129,10 @@ public final class LighterManager extends BukkitRunnable {
 
     private void flameParticles(Player p) {
         for (EquipmentSlot hand : new EquipmentSlot[]{EquipmentSlot.HAND, EquipmentSlot.OFF_HAND}) {
-            if (items.isLighterLit(p.getInventory().getItem(hand))) {
+            ItemStack held = p.getInventory().getItem(hand);
+            if (items.isLighterLit(held)) {
                 Location at = SmokeFx.handTip(p, hand).add(0, 0.12, 0);
-                p.getWorld().spawnParticle(Particle.SMALL_FLAME, at, 1, 0.005, 0.01, 0.005, 0.002);
+                MythicEffects.flame(items.lighterVariant(held), at);
             }
         }
     }

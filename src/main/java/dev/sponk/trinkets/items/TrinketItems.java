@@ -37,24 +37,32 @@ public final class TrinketItems {
 
     /** Lighter finishes. id = give id and model prefix (models <id>_closed / _open / _lit). */
     public enum LighterVariant {
-        STEEL("flip_lighter", "Steel Flip Lighter"),
-        PURPLE("flip_lighter_purple", "Purple Flip Lighter");
+        STEEL("flip_lighter", "Steel Flip Lighter", 0xFFFFFF, null),
+        PURPLE("flip_lighter_purple", "Purple Flip Lighter", 0xB073C0, null),
+        // mythic: own case art, coloured flame, particles (MythicEffects), enchant glint
+        INFERNO("flip_lighter_inferno", "Inferno Drake", 0xFF5A1F, "Forged in dragonfire. Its flame never cools."),
+        FROSTBITE("flip_lighter_frostbite", "Frostbite", 0x9FE3FF, "A flame so cold it burns."),
+        VOIDHEART("flip_lighter_voidheart", "Voidheart", 0xC77DFF, "Lit from the far side of the End."),
+        SOULFIRE("flip_lighter_soulfire", "Soulfire", 0x4FE3EC, "Every spark is a soul that got away."),
+        STORMCALLER("flip_lighter_stormcaller", "Stormcaller", 0xFFD84A, "Strike it and the sky answers.");
+
         public final String id;
         public final String displayName;
-        LighterVariant(String id, String displayName) { this.id = id; this.displayName = displayName; }
+        public final TextColor color;
+        /** Flavour text; null for the plain lighters. */
+        public final String flavor;
+        LighterVariant(String id, String displayName, int rgb, String flavor) {
+            this.id = id; this.displayName = displayName; this.color = TextColor.color(rgb); this.flavor = flavor;
+        }
+
+        public boolean mythic() {
+            return flavor != null;
+        }
 
         public static LighterVariant byId(String id) {
             for (LighterVariant v : values()) if (v.id.equals(id)) return v;
             return null;
         }
-    }
-
-    public enum Kind { PACK, CIGARETTE, BUTT, LIGHTER }
-
-    public enum LighterState {
-        CLOSED("_closed"), OPEN("_open"), LIT("_lit");
-        final String suffix;
-        LighterState(String suffix) { this.suffix = suffix; }
     }
 
     private final SponkTrinkets plugin;
@@ -127,7 +135,10 @@ public final class TrinketItems {
             meta.setMaxStackSize(1);
             meta.getPersistentDataContainer().set(lighterStateKey, PersistentDataType.STRING, LighterState.CLOSED.name());
             meta.getPersistentDataContainer().set(uidKey, PersistentDataType.STRING, UUID.randomUUID().toString());
-            meta.itemName(Component.text("Steel Flip Lighter", NamedTextColor.WHITE));
+            meta.itemName(variant.mythic()
+                    ? Component.text(variant.displayName, variant.color).decoration(TextDecoration.BOLD, true)
+                    : Component.text(variant.displayName, variant.color));
+            if (variant.mythic()) meta.setEnchantmentGlintOverride(true);
         });
         refreshLighter(stack);
         return stack;
@@ -318,9 +329,16 @@ public final class TrinketItems {
 
     private void refreshLighter(ItemStack stack) {
         LighterState state = lighterState(stack);
+        LighterVariant variant = lighterVariant(stack);
         stack.editMeta(meta -> {
-            meta.setItemModel(model(lighterVariant(stack).id + state.suffix));
+            meta.setItemModel(model(variant.id + state.suffix));
             List<Component> lore = new ArrayList<>();
+            if (variant.mythic()) {
+                lore.add(Component.text("✦ MYTHIC ✦", variant.color).decoration(TextDecoration.ITALIC, false)
+                        .decoration(TextDecoration.BOLD, true));
+                lore.add(Component.text(variant.flavor, NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, true));
+                lore.add(Component.empty());
+            }
             lore.add(line(switch (state) {
                 case CLOSED -> "Closed";
                 case OPEN -> "Open";

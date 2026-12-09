@@ -57,9 +57,11 @@ public final class LighterTricks {
         final String uid;
         final ItemDisplay display;
         final int length;
+        final TrinketItems.LighterVariant variant;
         int t;
-        Active(Type type, int slot, String uid, ItemDisplay display, int length) {
+        Active(Type type, int slot, String uid, ItemDisplay display, int length, TrinketItems.LighterVariant variant) {
             this.type = type; this.slot = slot; this.uid = uid; this.display = display; this.length = length;
+            this.variant = variant;
         }
     }
 
@@ -103,7 +105,7 @@ public final class LighterTricks {
 
         items.hideInHand(held);
         inv.setItemInMainHand(held);
-        active.put(p.getUniqueId(), new Active(type, inv.getHeldItemSlot(), items.uid(held), display, length));
+        active.put(p.getUniqueId(), new Active(type, inv.getHeldItemSlot(), items.uid(held), display, length, items.lighterVariant(held)));
         p.getWorld().playSound(p.getLocation(), Sound.ENTITY_PLAYER_ATTACK_SWEEP, SoundCategory.PLAYERS, 0.25f, 1.9f);
     }
 
@@ -123,7 +125,9 @@ public final class LighterTricks {
         double prog = (double) a.t / a.length;
         a.display.setInterpolationDelay(0);
         a.display.setTransformation(spin(a.type, prog));
-        a.display.teleport(place(p, a.type, prog));
+        Location at = place(p, a.type, prog);
+        a.display.teleport(at);
+        MythicEffects.trail(a.variant, at);           // mythic lighters leave a trail
     }
 
     /** Ends a trick early (quit, death, shutdown) and puts the lighter back in view. */
