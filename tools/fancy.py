@@ -7,7 +7,7 @@ F_DIR = "/usr/share/fonts/truetype/"
 F_SERIF_B = F_DIR + "liberation/LiberationSerif-Bold.ttf"
 F_SANS_B = F_DIR + "dejavu/DejaVuSans-Bold.ttf"
 F_COND_B = F_DIR + "dejavu/DejaVuSansCondensed-Bold.ttf"
-F_CJK = "/usr/share/fonts/opentype/noto/NotoSansCJK-Black.ttc"     # index 2 = Simplified Chinese
+F_CJK = "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"      # index 2 = Simplified Chinese (in Ubuntu fonts-noto-cjk)
 GOLD_LO, GOLD, GOLD_HI = (150, 104, 30), (214, 168, 70), (255, 228, 140)
 
 
