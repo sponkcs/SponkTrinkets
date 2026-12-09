@@ -284,10 +284,8 @@ def panda_front(w, h, back=False):
     im = gradient(W4, H4, (232, 202, 126), (204, 166, 92), seed=31).convert("RGBA")
     d = ImageDraw.Draw(im)
     seam_line(d, W4, H4)
-    arched_wordmark(im, "PANDAMONIUM", W4 / 2, H4 * 0.105, W4 * 0.9, H4 * 0.085, NAVY + (255,), (250, 236, 190, 255))
+    arched_wordmark(im, "PANDAMONIUM", W4 / 2, H4 * 0.135, W4 * 0.9, H4 * 0.085, NAVY + (255,), (250, 236, 190, 255))
     d = ImageDraw.Draw(im)
-    fz_text(d, "TURKISH & DOMESTIC BAMBOO BLEND", fz_fit(F_COND_B, "TURKISH & DOMESTIC BAMBOO BLEND", W4 * 0.74, H4 * 0.03),
-            W4 / 2, H4 * 0.18, NAVY)
     if not back:
         panda_badge(im, W4 / 2, H4 * 0.585, W4 * 0.42)
         d = ImageDraw.Draw(im)

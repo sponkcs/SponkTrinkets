@@ -62,7 +62,7 @@ public record Brand(String id, String packName, String cigaretteName, String tag
             "Golden scale blend · Breathes fire so you don't have to", TextColor.color(0xE0B050), 20);
     // ---- styled after classic American packs
     public static final Brand PANDAMONIUM = new Brand("pandamonium", "Pandamonium", "Pandamonium",
-            "Turkish & domestic bamboo blend", TextColor.color(0xE2C478), 20);
+            "Bamboo blend · Bamboo filters", TextColor.color(0xE2C478), 20);
     public static final Brand KUNG_PUFF = new Brand("kung_puff", "Kung Puff", "Kung Puff 100",
             "Menthol kick · 100's · Hi-yah!", TextColor.color(0x22B5B5), 20);
     public static final Brand LUCKY_STROKE = new Brand("lucky_stroke", "Lucky Stroke", "Lucky Stroke",
