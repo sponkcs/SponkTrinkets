@@ -65,6 +65,14 @@ public final class TrinketItems {
         }
     }
 
+    public enum Kind { PACK, CIGARETTE, BUTT, LIGHTER }
+
+    public enum LighterState {
+        CLOSED("_closed"), OPEN("_open"), LIT("_lit");
+        final String suffix;
+        LighterState(String suffix) { this.suffix = suffix; }
+    }
+
     private final SponkTrinkets plugin;
     private final NamespacedKey kindKey;
     private final NamespacedKey brandKey;
