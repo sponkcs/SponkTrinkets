@@ -27,7 +27,7 @@ To change the models or textures:
 Commit the new zip, put the printed sha1 in `plugins/SponkTrinkets/config.yml`, and run `/sponktrinkets reload`.
 The zip is built with fixed timestamps, so the same input always gives the same sha1.
 
-Models are built from boxes in `tools/make_pack.py` (Paladin box in `tools/paladin.py`, NuEclipse in `tools/nueclipse.py`). How each item sits in first
+Models are built from boxes in `tools/make_pack.py` (Paladin box in `tools/paladin.py`, NuEclipse in `tools/nueclipse.py`, Brickton in `tools/brickton.py`). How each item sits in first
 person, third person, the inventory and item frames is the `*_DISPLAY` tables: change a rotation, nudge or scale and
 re-run.
 
@@ -50,6 +50,13 @@ Messages show players by their `/nick` (display name); commands take usernames.
   gold paper. 20 per pack.
 
 ![NuEclipse Slims](docs/nueclipse.png)
+
+- **Brickton Family Cigarettes** (`brickton_family`): flip-top pack clad in Minecraft's own brick texture (taken from
+  each player's game, so it matches their texture pack; nothing of Mojang's is copied into this pack), with a cream
+  "BRICKTON / FAMILY CIGARETTES" label and lid strip. Regular cigarettes with a cork tip and light red paper.
+  20 per pack. (The preview uses a stand-in brick texture from `tools/standins`.)
+
+![Brickton Family Cigarettes](docs/brickton.png)
 
 Pack sizes are under `pack-sizes:` in `config.yml`. New brands go in `items/Brand.java` plus models in `tools/`.
 

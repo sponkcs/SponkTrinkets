@@ -51,6 +51,9 @@ def perspective_coeffs(dst, src):
 def load_tex(rp, ref):
     ns, path = ref.split(":") if ":" in ref else ("minecraft", ref)
     f = Path(rp) / "assets" / ns / "textures" / f"{path}.png"
+    if not f.exists() and ns == "minecraft":
+        # vanilla textures come from the player's game, not this pack: previews use a stand-in drawn in tools/standins
+        f = Path(__file__).resolve().parent / "standins" / f"{path}.png"
     img = Image.open(f).convert("RGBA")
     meta = f.with_name(f.name + ".mcmeta")
     if meta.exists():

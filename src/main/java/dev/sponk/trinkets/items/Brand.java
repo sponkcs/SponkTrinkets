@@ -40,12 +40,22 @@ public record Brand(String id, String packName, String cigaretteName, String tag
             20
     );
 
+    public static final Brand BRICKTON_FAMILY = new Brand(
+            "brickton_family",
+            "Brickton Family Cigarettes",
+            "Brickton Family",
+            "Cork tip · Regular",
+            TextColor.color(0xD0604A),
+            20
+    );
+
     public static final Map<String, Brand> ALL = new LinkedHashMap<>();
 
     static {
         ALL.put(DARKVALE_CLASSIC.id(), DARKVALE_CLASSIC);
         ALL.put(PALADIN_RATION.id(), PALADIN_RATION);
         ALL.put(NUECLIPSE_SLIMS.id(), NUECLIPSE_SLIMS);
+        ALL.put(BRICKTON_FAMILY.id(), BRICKTON_FAMILY);
     }
 
     public static Brand byId(String id) {

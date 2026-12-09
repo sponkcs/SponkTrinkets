@@ -21,11 +21,12 @@ pack-sizes:
   darkvale_classic: 20
   paladin_ration: 20
   nueclipse_slims: 20
+  brickton_family: 20
 
 resource-pack:
   # Public link to sponktrinkets-resourcepack.zip. The default is the copy committed to the GitHub repo.
   url: "https://raw.githubusercontent.com/sponkcs/SponkTrinkets/main/resourcepack/sponktrinkets-resourcepack.zip"
   # 40-character sha1 of that zip (tools/make_pack.py prints it). Must match the zip at the url.
-  sha1: "0c7740a3cc41eca25e5e9a34e58b3b4e0dbbf6f8"
+  sha1: "a751b49e9d25f2b4319ad99ea0cc1a3cc7093779"
   # true = players who decline the pack are kicked.
   required: false
