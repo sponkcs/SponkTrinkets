@@ -23,7 +23,16 @@ final class SmokeFx {
             Color.fromRGB(255, 214, 102), Color.fromRGB(110, 230, 170), Color.fromRGB(255, 140, 190),
             Color.fromRGB(196, 150, 255), Color.fromRGB(120, 200, 255)};
 
+    private static final Color CHAOS_PINK = Color.fromRGB(255, 120, 196);
+    private static final Color CHAOS_BLUE = Color.fromRGB(140, 206, 255);
+
     private SmokeFx() {}
+
+    /** A pink or blue puff that fades into the other colour as it lives. */
+    private static Particle.DustTransition chaos(float size) {
+        boolean pink = ThreadLocalRandom.current().nextBoolean();
+        return new Particle.DustTransition(pink ? CHAOS_PINK : CHAOS_BLUE, pink ? CHAOS_BLUE : CHAOS_PINK, size);
+    }
 
     private static Particle.DustOptions colourful(float size) {
         Color c = COLOURFUL[ThreadLocalRandom.current().nextInt(COLOURFUL.length)];
@@ -100,6 +109,10 @@ final class SmokeFx {
     static void ember(Player p, SmokeStyle style) {
         Location tip = raisedTip(p);
         World w = p.getWorld();
+        if (style == SmokeStyle.CHAOS) {
+            w.spawnParticle(Particle.DUST_COLOR_TRANSITION, tip, 2, 0.02, 0.02, 0.02, 0, chaos(0.6f));
+            return;
+        }
         if (style == SmokeStyle.CLOUDY) {
             w.spawnParticle(Particle.DUST, tip, 1, 0.01, 0.01, 0.01, 0, EMBER);
             if (ThreadLocalRandom.current().nextInt(2) == 0) {
@@ -121,6 +134,11 @@ final class SmokeFx {
     /** Thin smoke rising from a lit cigarette held at the side. */
     static void idleWisp(Player p, EquipmentSlot hand, SmokeStyle style) {
         Location tip = handTip(p, hand);
+        if (style == SmokeStyle.CHAOS) {
+            p.getWorld().spawnParticle(Particle.DUST_COLOR_TRANSITION, tip.clone().add(0, 0.06, 0), 1, 0.01, 0.03, 0.01, 0,
+                    chaos(0.7f));
+            return;
+        }
         if (style == SmokeStyle.CLOUDY) {
             p.getWorld().spawnParticle(Particle.CLOUD, tip.clone().add(0, 0.06, 0), 0, 0, 1, 0, 0.01);
             return;
@@ -143,6 +161,18 @@ final class SmokeFx {
         ThreadLocalRandom r = ThreadLocalRandom.current();
         if (style == SmokeStyle.CLOUDY) {
             cloudPuff(p, mouth, dir, dragSeconds);
+            return;
+        }
+        if (style == SmokeStyle.CHAOS) {
+            // a swirling plume of pink and blue puffs that shift colour as they drift
+            int puffs = 8 + (int) Math.round(dragSeconds * 8);
+            for (int i = 0; i < puffs; i++) {
+                double d = 0.15 + r.nextDouble() * (0.55 + dragSeconds * 0.25);
+                double spin = d * 6 + r.nextDouble();
+                Location at = mouth.clone().add(dir.clone().multiply(d))
+                        .add(Math.cos(spin) * 0.12 * d * 2, Math.sin(spin) * 0.1 * d * 2 + d * 0.12, r.nextGaussian() * 0.05);
+                w.spawnParticle(Particle.DUST_COLOR_TRANSITION, at, 1, 0.02, 0.02, 0.02, 0, chaos(1.0f + r.nextFloat() * 1.3f));
+            }
             return;
         }
         if (style == SmokeStyle.COLOURFUL) {

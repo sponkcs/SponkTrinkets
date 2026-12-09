@@ -27,11 +27,12 @@ pack-sizes:
   kung_puff: 20
   lucky_stroke: 20
   holy_smokes: 20
+  chaos: 20
 
 resource-pack:
   # Public link to sponktrinkets-resourcepack.zip. The default is the copy committed to the GitHub repo.
   url: "https://raw.githubusercontent.com/sponkcs/SponkTrinkets/main/resourcepack/sponktrinkets-resourcepack.zip"
   # 40-character sha1 of that zip (tools/make_pack.py prints it). Must match the zip at the url.
-  sha1: "6dc02865bc6da381ab74fa2917586539a438d74d"
+  sha1: "ef05b1252a875c6600ba33cf5f351dd14084597f"
   # true = players who decline the pack are kicked.
   required: false

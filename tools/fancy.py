@@ -406,6 +406,113 @@ def holy_front(w, h, back=False):
     return im.convert("RGB").resize((w, h), Image.LANCZOS)
 
 
+# ---------------------------------------------------------------- Chaos: pink-to-blue gradient, purple ouroboros, glitter ball
+CH_PINK, CH_BLUE, CH_PURPLE, CH_PURPLE_DK, CH_PURPLE_LT = (255, 150, 200), (150, 210, 255), (122, 52, 176), (78, 26, 120), (176, 120, 226)
+
+
+def diag_gradient(W, H, a, b, seed=71):
+    yy, xx = np.mgrid[0:H, 0:W]
+    t = np.clip((xx / W * 0.35 + yy / H * 0.65), 0, 1)[..., None]
+    arr = np.array(a, float) * (1 - t) + np.array(b, float) * t
+    arr += np.random.default_rng(seed).normal(0, 1.5, (H, W, 1))
+    return Image.fromarray(arr.clip(0, 255).astype(np.uint8))
+
+
+def glitter_ball(im, cx, cy, r, seed=5):
+    """Pink sphere with a soft highlight and glitter sparkles."""
+    W, H = im.size
+    yy, xx = np.mgrid[0:H, 0:W]
+    dx, dy = (xx - cx) / r, (yy - cy) / r
+    dist = np.sqrt(dx * dx + dy * dy)
+    inside = dist <= 1
+    shade = np.clip(1.0 - 0.55 * np.sqrt(np.clip((dx + 0.35) ** 2 + (dy + 0.4) ** 2, 0, 4)) / 1.4, 0, 1)
+    base = np.array([226, 70, 150], float) + (np.array([255, 210, 236], float) - np.array([226, 70, 150], float)) * shade[..., None]
+    rgba = np.zeros((H, W, 4), np.uint8)
+    rgba[..., :3] = base.clip(0, 255).astype(np.uint8)
+    rgba[..., 3] = np.where(inside, 255, 0)
+    rng = np.random.default_rng(seed)
+    glitter = (rng.random((H, W)) > 0.985) & inside
+    rgba[glitter, :3] = [255, 255, 255]
+    pinkg = (rng.random((H, W)) > 0.988) & inside
+    rgba[pinkg, :3] = [255, 120, 200]
+    im.alpha_composite(Image.fromarray(rgba))
+    d = ImageDraw.Draw(im)
+    for _ in range(9):                                                   # little four-point sparkles
+        a, rr = rng.random() * _m.tau, (0.3 + rng.random() * 0.9) * r
+        x, y, q = cx + _m.cos(a) * rr, cy + _m.sin(a) * rr, r * (0.06 + rng.random() * 0.06)
+        d.polygon([(x, y - q * 2), (x + q * 0.4, y - q * 0.4), (x + q * 2, y), (x + q * 0.4, y + q * 0.4),
+                   (x, y + q * 2), (x - q * 0.4, y + q * 0.4), (x - q * 2, y), (x - q * 0.4, y - q * 0.4)],
+                  fill=(255, 255, 255, 235))
+
+
+def ouroboros(im, cx, cy, R):
+    """Purple dragon in a ring, biting its own tail. Head at the top, body runs clockwise and tapers to the tail."""
+    layer = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    start, end = -70, 273                                                # degrees, 0 = right, clockwise (screen); tail ends in the jaws
+    n = 260
+    pts = []
+    for i in range(n + 1):
+        t = i / n
+        a = _m.radians(start + (end - start) * t)
+        w = R * (0.2 * (1 - t) ** 0.8 + 0.035)                           # thick neck, thin tail
+        pts.append((cx + _m.cos(a) * R, cy + _m.sin(a) * R, w, a))
+    for x, y, w, a in pts:                                               # outline pass
+        d.ellipse((x - w - R * 0.025, y - w - R * 0.025, x + w + R * 0.025, y + w + R * 0.025), fill=CH_PURPLE_DK + (255,))
+    for i, (x, y, w, a) in enumerate(pts):                               # dorsal spikes on the outside
+        if i % 14 == 6 and i < n - 20:
+            ox, oy = _m.cos(a), _m.sin(a)
+            tx, ty = -oy, ox
+            d.polygon([(x + ox * w * 0.6 - tx * w * 0.5, y + oy * w * 0.6 - ty * w * 0.5),
+                       (x + ox * (w + R * 0.13), y + oy * (w + R * 0.13)),
+                       (x + ox * w * 0.6 + tx * w * 0.5, y + oy * w * 0.6 + ty * w * 0.5)], fill=CH_PURPLE_DK + (255,))
+    for x, y, w, a in pts:                                               # body
+        d.ellipse((x - w, y - w, x + w, y + w), fill=CH_PURPLE + (255,))
+    for x, y, w, a in pts:                                               # pale belly on the inner side
+        ix, iy = x - _m.cos(a) * w * 0.45, y - _m.sin(a) * w * 0.45
+        q = w * 0.45
+        d.ellipse((ix - q, iy - q, ix + q, iy + q), fill=CH_PURPLE_LT + (255,))
+    for i, (x, y, w, a) in enumerate(pts):                               # scale marks along the back
+        if i % 9 == 0 and i < n - 12:
+            ox, oy = _m.cos(a), _m.sin(a)
+            sx, sy, q = x + ox * w * 0.35, y + oy * w * 0.35, w * 0.4
+            d.arc((sx - q, sy - q, sx + q, sy + q), _m.degrees(a) - 60, _m.degrees(a) + 60, fill=CH_PURPLE_DK + (255,),
+                  width=max(2, int(R * 0.012)))
+    # head at the start of the body, facing back along the ring toward the tail tip (counter-clockwise)
+    hx, hy, hw, ha = pts[0]
+    fwd = (_m.sin(ha), -_m.cos(ha))                                      # counter-clockwise tangent
+    side = (_m.cos(ha), _m.sin(ha))                                      # outward
+    def P(f, s):
+        return (hx + fwd[0] * f * R + side[0] * s * R, hy + fwd[1] * f * R + side[1] * s * R)
+    d.polygon([P(-0.08, 0.2), P(0.18, 0.17), P(0.36, 0.06), P(0.38, -0.02), P(0.2, -0.12), P(-0.08, -0.2)],
+              fill=CH_PURPLE + (255,), outline=CH_PURPLE_DK + (255,), width=max(2, int(R * 0.02)))
+    d.polygon([P(0.0, 0.17), P(-0.2, 0.38), P(0.06, 0.2)], fill=CH_PURPLE_DK + (255,))                    # horns
+    d.polygon([P(0.08, 0.15), P(-0.06, 0.34), P(0.14, 0.17)], fill=CH_PURPLE_DK + (255,))
+    ex, ey = P(0.14, 0.07)
+    q = R * 0.035
+    d.ellipse((ex - q * 1.4, ey - q, ex + q * 1.4, ey + q), fill=(255, 220, 90, 255))                        # eye
+    d.ellipse((ex - q * 0.35, ey - q, ex + q * 0.35, ey + q), fill=(30, 10, 40, 255))
+    d.line((*P(0.2, -0.02), *P(0.37, -0.02)), fill=CH_PURPLE_DK + (255,), width=max(2, int(R * 0.015)))      # jaw line
+    nx, ny = P(0.33, 0.07)
+    d.ellipse((nx - R * 0.012, ny - R * 0.012, nx + R * 0.012, ny + R * 0.012), fill=CH_PURPLE_DK + (255,))
+    im.alpha_composite(layer)
+
+
+def chaos_front(w, h, back=False):
+    s = 4
+    W4, H4 = w * s, h * s
+    im = diag_gradient(W4, H4, CH_PINK, CH_BLUE).convert("RGBA")
+    d = ImageDraw.Draw(im)
+    seam_line(d, W4, H4)
+    f = fz_fit(F_SERIF_B, "CHAOS", W4 * 0.7, H4 * 0.11)
+    fz_text(d, "CHAOS", f, W4 / 2, H4 * 0.085, CH_PURPLE + (255,), stroke=s * 3, stroke_fill=(255, 255, 255, 255))
+    cx, cy = W4 / 2, H4 * (0.6 if not back else 0.58)
+    R = W4 * (0.3 if not back else 0.22)
+    glitter_ball(im, cx, cy, R * 0.5)
+    ouroboros(im, cx, cy, R)
+    return im.convert("RGB").resize((w, h), Image.LANCZOS)
+
+
 # ---------------------------------------------------------------- shared: sides, top, models
 def side_art(w, h, bg, trim, text, font=None, lid_bg=None):
     s = 4
@@ -454,9 +561,12 @@ FANCY = {
                     {"filter": (246, 244, 238), "filter_speck": (232, 228, 220), "band": GOLD, "band_hi": GOLD_HI,
                      "paper": (252, 250, 246), "filter_end": (236, 232, 224), "filter_end_hi": (210, 204, 194)},
                     dict(filter_len=2.8, band_len=0.3, paper_full=6.8)),
+    "chaos": (chaos_front, CH_PINK, CH_PURPLE, "CHAOS", None,
+              {"filter": (232, 84, 156), "filter_speck": (214, 66, 138), "band": CH_BLUE, "band_hi": (206, 236, 255),
+               "paper": (255, 200, 226), "filter_end": (236, 100, 166), "filter_end_hi": (200, 60, 130)},
+              dict(filter_len=2.8, band_len=0.35, paper_full=6.8)),
 }
-
-TOP_BG = {"holy_smokes": HS_CREAM}          # packs whose lid/top is a different colour from the body
+TOP_BG = {"holy_smokes": HS_CREAM, "chaos": CH_BLUE}          # packs whose lid/top is a different colour from the body
 
 for fid, (front_fn, bg, trim, side_text, side_font, cig_cols, cig_len) in FANCY.items():
     a1 = Image.new("RGBA", (512, 512), (0, 0, 0, 0))

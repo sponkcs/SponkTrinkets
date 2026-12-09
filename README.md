@@ -59,7 +59,7 @@ Messages show players by their `/nick` (display name); commands take usernames.
 
 ![Brickton Family Cigarettes](docs/brickton.png)
 
-- **Fancy packs**, five silly fantasy brands. 20 per pack:
+- **Fancy packs**, silly fantasy brands. 20 per pack:
   - **Dragon Puff** (`dragon_puff`): in the style of fancy Chinese packaging. Lacquer red and gold foil, a coiled
     dragon chasing a pearl, 龙烟. "Breathes fire so you don't have to." Cork tip, gold band.
   - **Pandamonium** (`pandamonium`): classic tan pack with a round badge logo: a bold, flat panda in a little gold
@@ -70,6 +70,9 @@ Messages show players by their `/nick` (display name); commands take usernames.
     smoke: white cloud wisps while you hold or drag it, and every exhale blows a little puffy cloud that hangs in
     the air and drifts up. (The id is still `holy_smokes`, its old name, so packs players already have keep
     working.)
+  - **Chaos** (`chaos`): pink-to-light-blue gradient pack with a purple dragon ouroboros (biting its own tail)
+    around a glittery pink ball. Pink filter, lighter pink paper, light blue band. Its smoke comes out pink and
+    light blue, each puff fading into the other colour.
 
 ![fancy packs](docs/fancy_packs.png)
 

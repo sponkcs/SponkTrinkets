@@ -15,8 +15,9 @@ public record Brand(String id, String packName, String cigaretteName, String tag
                     SmokeStyle smoke) {
 
     /** How a brand's smoke looks. COLOURFUL = pastel rainbow smoke and sparkles (unused for now);
-     *  CLOUDY = puffy white cloud particles, and every exhale blows a little cloud that hangs in the air. */
-    public enum SmokeStyle { NORMAL, COLOURFUL, CLOUDY }
+     *  CLOUDY = puffy white cloud particles, and every exhale blows a little cloud that hangs in the air;
+     *  CHAOS = pink and light blue smoke that shifts between the two. */
+    public enum SmokeStyle { NORMAL, COLOURFUL, CLOUDY, CHAOS }
 
     public Brand(String id, String packName, String cigaretteName, String tagline, TextColor color, int defaultPackSize) {
         this(id, packName, cigaretteName, tagline, color, defaultPackSize, SmokeStyle.NORMAL);
@@ -72,6 +73,9 @@ public record Brand(String id, String packName, String cigaretteName, String tag
     public static final Brand HOLY_SMOKES = new Brand("holy_smokes", "Clouds", "Cloud",
             "Blow your own clouds", TextColor.color(0xE8C060), 20, SmokeStyle.CLOUDY);
 
+    public static final Brand CHAOS = new Brand("chaos", "Chaos", "Chaos",
+            "Pink & blue chaos, lightly filtered", TextColor.color(0xFF8AC8), 20, SmokeStyle.CHAOS);
+
     public static final Map<String, Brand> ALL = new LinkedHashMap<>();
 
     static {
@@ -84,6 +88,7 @@ public record Brand(String id, String packName, String cigaretteName, String tag
         ALL.put(KUNG_PUFF.id(), KUNG_PUFF);
         ALL.put(LUCKY_STROKE.id(), LUCKY_STROKE);
         ALL.put(HOLY_SMOKES.id(), HOLY_SMOKES);
+        ALL.put(CHAOS.id(), CHAOS);
     }
 
     public static Brand byId(String id) {

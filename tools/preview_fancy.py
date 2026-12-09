@@ -19,13 +19,14 @@ BRANDS = [
     ("kung_puff", "Kung Puff", (34, 181, 181), "Menthol kick · 100's"),
     ("lucky_stroke", "Lucky Stroke", (224, 64, 64), "It's toasty"),
     ("holy_smokes", "Clouds", (232, 192, 96), "Blow your own clouds ✦ cloud smoke"),
+    ("chaos", "Chaos", (255, 138, 200), "Pink & blue chaos ✦ pink/blue smoke"),
 ]
 
-W, H = 1900, 1080
+W, H = 2264, 1080
 img = Image.new("RGBA", (W, H), (24, 22, 28, 255))
 d = ImageDraw.Draw(img)
 d.text((60, 36), "SponkTrinkets · Fancy Packs", font=serif_b, fill=(240, 236, 228))
-d.text((62, 94), "Dragon Puff in fancy Chinese style, four in classic American styles. 20 per pack, same controls.",
+d.text((62, 94), "Silly fantasy brands. 20 per pack, same controls.",
        font=sans(19), fill=GREY)
 
 
@@ -44,9 +45,10 @@ for i, (key, name, col, line) in enumerate(BRANDS):
     shadowed(render(RP, f"{key}_pack_open", 240, rotation=[24, -38, 0], unit=13), x + 56, y + 340)
     cig = render(RP, f"{key}_cigarette_lit", 300, rotation=[18, -30, -55], unit=20)
     img.alpha_composite(cig, (x + 26, y + 560))
-    if key == "holy_smokes":                                        # rainbow smoke, illustrated
+    if key in ("holy_smokes", "chaos"):                             # special smoke, illustrated
         rnd = random.Random(3)
-        cols = [(255, 255, 255), (242, 242, 246), (228, 230, 236)]                    # white cloud smoke
+        cols = ([(255, 255, 255), (242, 242, 246), (228, 230, 236)] if key == "holy_smokes"      # white cloud smoke
+                else [(255, 120, 196), (140, 206, 255), (255, 170, 220), (186, 226, 255)])          # pink and blue
         dd = ImageDraw.Draw(img)
         for k in range(40):
             px, py = x + 262 + rnd.gauss(0, 5 + k * 0.6) + k * 0.8, y + 690 - k * 3.4 + rnd.gauss(0, 5)
