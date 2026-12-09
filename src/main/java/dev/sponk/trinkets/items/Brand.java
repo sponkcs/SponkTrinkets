@@ -44,7 +44,7 @@ public record Brand(String id, String packName, String cigaretteName, String tag
             "brickton_family",
             "Brickton Family Cigarettes",
             "Brickton Family",
-            "Cork tip · Regular",
+            "Family recipe · Regular",
             TextColor.color(0xD0604A),
             20
     );

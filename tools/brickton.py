@@ -48,7 +48,7 @@ br_center(ld, "BRICKTON", br_fit(BR_SERIF, "BRICKTON", LW * 0.80, LHh * 0.30), L
 ld.line((LW * 0.18, LHh * 0.50, LW * 0.82, LHh * 0.50), fill=BR_RED, width=s4 * 3)
 br_center(ld, "FAMILY CIGARETTES", br_fit(BR_SANS_B, "FAMILY CIGARETTES", LW * 0.74, LHh * 0.12),
           LW / 2, LHh * 0.58, BR_RED)
-br_center(ld, "20 · CORK TIP", br_fit(BR_SANS_B, "20 · CORK TIP", LW * 0.40, LHh * 0.085),
+br_center(ld, "20 · FAMILY RECIPE", br_fit(BR_SANS_B, "20 · FAMILY RECIPE", LW * 0.56, LHh * 0.085),
           LW / 2, LHh * 0.77, BR_RED_DK)
 label = lab.resize((LBL_W, LBL_H), Image.LANCZOS)
 
