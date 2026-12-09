@@ -27,6 +27,6 @@ resource-pack:
   # Public link to sponktrinkets-resourcepack.zip. The default is the copy committed to the GitHub repo.
   url: "https://raw.githubusercontent.com/sponkcs/SponkTrinkets/main/resourcepack/sponktrinkets-resourcepack.zip"
   # 40-character sha1 of that zip (tools/make_pack.py prints it). Must match the zip at the url.
-  sha1: "a751b49e9d25f2b4319ad99ea0cc1a3cc7093779"
+  sha1: "b4760d05d5234b32d78518336ca1f531cd65e85e"
   # true = players who decline the pack are kicked.
   required: false
