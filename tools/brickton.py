@@ -1,6 +1,6 @@
 # Brickton Family Cigarettes: flip-top pack (Darkvale shape) clad in Minecraft's own brick texture
 # ("minecraft:block/bricks": supplied by each player's game, so it follows their texture pack; nothing of Mojang's
-# is copied into this pack), with a cream label on the front.
+# is copied into this pack), with a cream label on the front and the vanilla brick item as its logo.
 # Exec'd from make_pack.py (shares its namespace).
 BR_RED = (150, 44, 34)
 BR_RED_DK = (104, 26, 20)
@@ -44,7 +44,6 @@ ld = ImageDraw.Draw(lab)
 LW, LHh = LBL_W * s4, LBL_H * s4
 ld.rectangle((0, 0, LW - 1, LHh - 1), outline=BR_RED_DK, width=s4 * 6)
 ld.rectangle((s4 * 12, s4 * 12, LW - s4 * 12, LHh - s4 * 12), outline=BR_RED, width=s4 * 2)
-br_house(ld, LW / 2, LHh * 0.33, LW * 0.20, BR_RED)
 br_center(ld, "BRICKTON", br_fit(BR_SERIF, "BRICKTON", LW * 0.80, LHh * 0.22), LW / 2, LHh * 0.40, BR_RED_DK)
 ld.line((LW * 0.18, LHh * 0.64, LW * 0.82, LHh * 0.64), fill=BR_RED, width=s4 * 3)
 br_center(ld, "FAMILY CIGARETTES", br_fit(BR_SANS_B, "FAMILY CIGARETTES", LW * 0.74, LHh * 0.09),
@@ -96,6 +95,9 @@ def plate(x0, y0, x1, y1, uv, rotation=None):
 
 
 body_label = plate(4.25, 3.0, 11.75, 9.5, br_luv(0, 0, LBL_W, LBL_H))
+# logo: Minecraft's own brick item ("minecraft:item/brick", from the player's game) stuck on the label
+brick_logo = {"from": [6.85, 7.0, Z1 + 0.06], "to": [9.15, 9.3, Z1 + 0.07], "faces": {
+    "south": {"uv": [0, 0, 16, 16], "texture": "#brick_item"}}}
 
 # cork tip, light red paper, regular length
 build_cigarette("brickton_family", {
@@ -104,6 +106,7 @@ build_cigarette("brickton_family", {
     filter_len=2.6, band_len=0.2, paper_full=6.6)
 
 BR_TEX = {"brick": "minecraft:block/bricks",
+          "brick_item": "minecraft:item/brick",
           "label": "sponktrinkets:item/brickton_family_label",
           "inside": "sponktrinkets:item/darkvale_classic_pack_inside",
           "cig": "sponktrinkets:item/brickton_family_cigarette",
@@ -111,7 +114,7 @@ BR_TEX = {"brick": "minecraft:block/bricks",
 
 MODELS["brickton_family_pack"] = {
     "textures": BR_TEX,
-    "elements": [brick_box(Y0, Y1), body_label],
+    "elements": [brick_box(Y0, Y1), body_label, brick_logo],
     "display": PACK_DISPLAY, "gui_light": "front",
 }
 _hinge = {"angle": -45, "axis": "x", "origin": [8, LID, Z0]}
@@ -119,6 +122,6 @@ _br_lid = brick_box(LID, Y1, rotation=_hinge)
 _br_lid["faces"]["down"] = {"uv": [0, 0, 16, 16], "texture": "#inside", "rotation": 90}
 MODELS["brickton_family_pack_open"] = {
     "textures": BR_TEX,
-    "elements": [brick_box(Y0, LID, open_top=True), body_label, _br_lid] + tips,     # the 7-6-7 filter tops from the Darkvale open pack, re-textured via "#cig"
+    "elements": [brick_box(Y0, LID, open_top=True), body_label, brick_logo, _br_lid] + tips,     # the 7-6-7 filter tops from the Darkvale open pack, re-textured via "#cig"
     "display": PACK_DISPLAY, "gui_light": "front",
 }
