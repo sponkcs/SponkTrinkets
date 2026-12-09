@@ -12,15 +12,26 @@ import java.util.Map;
  * Add new brands to {@link #ALL}.
  */
 public record Brand(String id, String packName, String cigaretteName, String tagline, TextColor color, int defaultPackSize,
-                    SmokeStyle smoke) {
+                    SmokeStyle smoke, boolean cigar) {
 
     /** How a brand's smoke looks. COLOURFUL = pastel rainbow smoke and sparkles (unused for now);
      *  CLOUDY = puffy white cloud particles, and every exhale blows a little cloud that hangs in the air;
-     *  CHAOS = pink and light blue smoke that shifts between the two. */
-    public enum SmokeStyle { NORMAL, COLOURFUL, CLOUDY, CHAOS }
+     *  CHAOS = pink and light blue smoke that shifts between the two;
+     *  CIGAR = thick, slow, blue-grey cigar smoke. */
+    public enum SmokeStyle { NORMAL, COLOURFUL, CLOUDY, CHAOS, CIGAR }
 
     public Brand(String id, String packName, String cigaretteName, String tagline, TextColor color, int defaultPackSize) {
-        this(id, packName, cigaretteName, tagline, color, defaultPackSize, SmokeStyle.NORMAL);
+        this(id, packName, cigaretteName, tagline, color, defaultPackSize, SmokeStyle.NORMAL, false);
+    }
+
+    public Brand(String id, String packName, String cigaretteName, String tagline, TextColor color, int defaultPackSize,
+                 SmokeStyle smoke) {
+        this(id, packName, cigaretteName, tagline, color, defaultPackSize, smoke, false);
+    }
+
+    /** "box" for cigars, "pack" for cigarettes. */
+    public String container() {
+        return cigar ? "box" : "pack";
     }
 
     public static final Brand DARKVALE_CLASSIC = new Brand(
@@ -76,6 +87,10 @@ public record Brand(String id, String packName, String cigaretteName, String tag
     public static final Brand CHAOS = new Brand("chaos", "Chaos", "Chaos",
             "Pink & blue chaos, lightly filtered", TextColor.color(0xFF8AC8), 20, SmokeStyle.CHAOS);
 
+    // ---- cigars: 5 per box, last longer (smoking.cigar-length-multiplier), same controls
+    public static final Brand DETECTIVE_RESERVE = new Brand("detective_reserve", "Detective Reserve Cigar Box",
+            "Detective Reserve Cigar", "Hand rolled · Elementary.", TextColor.color(0xD8B060), 5, SmokeStyle.CIGAR, true);
+
     public static final Map<String, Brand> ALL = new LinkedHashMap<>();
 
     static {
@@ -89,6 +104,7 @@ public record Brand(String id, String packName, String cigaretteName, String tag
         ALL.put(LUCKY_STROKE.id(), LUCKY_STROKE);
         ALL.put(HOLY_SMOKES.id(), HOLY_SMOKES);
         ALL.put(CHAOS.id(), CHAOS);
+        ALL.put(DETECTIVE_RESERVE.id(), DETECTIVE_RESERVE);
     }
 
     public static Brand byId(String id) {

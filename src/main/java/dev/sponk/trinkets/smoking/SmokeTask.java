@@ -75,7 +75,7 @@ public final class SmokeTask extends BukkitRunnable implements Listener {
 
                 ItemStack held = p.getInventory().getItem(drag.hand);
                 double burnedIfStopped = items.isLit(held) ? items.burn(held) + pendingFor(held) + drag.seconds() : 0;
-                if (drag.seconds() >= s.maxDragSeconds() || burnedIfStopped >= s.totalDrawSeconds()) {
+                if (drag.seconds() >= s.maxDragSeconds() || (items.isLit(held) && burnedIfStopped >= items.totalBurn(held))) {
                     p.clearActiveItem();
                     finish(p, drag);
                     drags.remove(p.getUniqueId());
@@ -125,8 +125,7 @@ public final class SmokeTask extends BukkitRunnable implements Listener {
     }
 
     /** 0..4: which model the cigarette shows (full, 75, 50, 25, butt). */
-    private int stage(double burned) {
-        double total = plugin.settings().totalDrawSeconds();
+    private static int stage(double burned, double total) {
         return (int) Math.min(4, Math.floor(burned / total * 4));
     }
 
@@ -135,7 +134,8 @@ public final class SmokeTask extends BukkitRunnable implements Listener {
         String uid = items.uid(held);
         double stored = items.burn(held);
         double pend = (uid == null ? 0 : pending.getOrDefault(uid, 0.0)) + seconds;
-        if (uid != null && stage(stored) == stage(stored + pend)) {
+        double total = items.totalBurn(held);
+        if (uid != null && stage(stored, total) == stage(stored + pend, total)) {
             pending.put(uid, pend);
             return;
         }

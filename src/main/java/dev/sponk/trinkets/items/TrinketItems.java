@@ -195,6 +195,13 @@ public final class TrinketItems {
         return stack.getItemMeta().getPersistentDataContainer().getOrDefault(burnKey, PersistentDataType.DOUBLE, 0.0);
     }
 
+    /** Seconds of drawing this cigarette or cigar lasts (cigars last longer). */
+    public double totalBurn(ItemStack cigarette) {
+        Brand brand = brand(cigarette);
+        double total = plugin.settings().totalDrawSeconds();
+        return brand != null && brand.cigar() ? total * plugin.settings().cigarLengthMultiplier() : total;
+    }
+
     public LighterState lighterState(ItemStack stack) {
         if (!isLighter(stack)) return null;
         String raw = stack.getItemMeta().getPersistentDataContainer().get(lighterStateKey, PersistentDataType.STRING);
@@ -256,7 +263,7 @@ public final class TrinketItems {
      * the same cigarette (shorter), or a butt when it is finished.
      */
     public ItemStack addBurn(ItemStack cigarette, double seconds) {
-        double total = plugin.settings().totalDrawSeconds();
+        double total = totalBurn(cigarette);
         double burn = Math.min(total, burn(cigarette) + seconds);
         if (burn >= total) {
             return butt(brand(cigarette));
@@ -307,7 +314,7 @@ public final class TrinketItems {
     private void refreshCigarette(ItemStack stack) {
         Brand brand = brand(stack);
         boolean lit = isLit(stack);
-        double fraction = burn(stack) / plugin.settings().totalDrawSeconds();
+        double fraction = burn(stack) / totalBurn(stack);
         String modelName;
         if (!lit) modelName = "_cigarette";
         else if (fraction < 0.25) modelName = "_cigarette_lit";

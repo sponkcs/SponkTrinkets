@@ -38,7 +38,8 @@ re-run.
     /sponktrinkets pack [player]                       resend the resource pack (op)
 
 Item ids: `flip_lighter`, `flip_lighter_purple`, the mythic lighters (`flip_lighter_inferno`, `flip_lighter_frostbite`,
-`flip_lighter_voidheart`, `flip_lighter_soulfire`, `flip_lighter_stormcaller`), and for each brand: `<brand>_pack`, `<brand>_cigarette`, `<brand>_butt`.
+`flip_lighter_voidheart`, `flip_lighter_soulfire`, `flip_lighter_stormcaller`), and for each brand: `<brand>_pack`, `<brand>_cigarette`, `<brand>_butt`
+(cigars: `<brand>_box`, `<brand>_cigar`, `<brand>_butt`, e.g. `detective_reserve_box`).
 Messages show players by their `/nick` (display name); commands take usernames.
 
 ## Brands
@@ -75,6 +76,18 @@ Messages show players by their `/nick` (display name); commands take usernames.
     light blue, each puff fading into the other colour.
 
 ![fancy packs](docs/fancy_packs.png)
+
+## Cigars
+- **Detective Reserve** (`detective_reserve`): a dark polished wooden cigar box with the outline of a magnifying
+  glass carved into the lid, a brass clasp and "DETECTIVE RESERVE" stamped in gold on the front. Inside the lid is a
+  cream label. 5 cigars per box. Brown leaf cigars with a gold band carrying the same magnifying glass. Thick,
+  slow, blue-grey cigar smoke.
+
+![Detective Reserve](docs/detective_reserve.png)
+
+Cigar boxes work exactly like packs (right-click opens / closes, left-click takes a cigar out), and cigars are
+lit and smoked exactly like cigarettes. They just last longer: `smoking.cigar-length-multiplier` (default 5, so
+five times as long as a cigarette).
 
 Pack sizes are under `pack-sizes:` in `config.yml`. New brands go in `items/Brand.java` plus models in `tools/`.
 

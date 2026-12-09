@@ -23,6 +23,8 @@ final class SmokeFx {
             Color.fromRGB(255, 214, 102), Color.fromRGB(110, 230, 170), Color.fromRGB(255, 140, 190),
             Color.fromRGB(196, 150, 255), Color.fromRGB(120, 200, 255)};
 
+    private static final Color CIGAR_SMOKE = Color.fromRGB(150, 160, 175);
+    private static final Color CIGAR_SMOKE_LIGHT = Color.fromRGB(196, 202, 212);
     private static final Color CHAOS_PINK = Color.fromRGB(255, 120, 196);
     private static final Color CHAOS_BLUE = Color.fromRGB(140, 206, 255);
 
@@ -143,6 +145,14 @@ final class SmokeFx {
             p.getWorld().spawnParticle(Particle.CLOUD, tip.clone().add(0, 0.06, 0), 0, 0, 1, 0, 0.01);
             return;
         }
+        if (style == SmokeStyle.CIGAR) {
+            p.getWorld().spawnParticle(Particle.DUST, tip.clone().add(0, 0.06, 0), 1, 0.01, 0.03, 0.01, 0,
+                    new Particle.DustOptions(CIGAR_SMOKE_LIGHT, 0.9f));
+            if (ThreadLocalRandom.current().nextInt(3) == 0) {
+                p.getWorld().spawnParticle(Particle.DUST, tip, 1, 0.0, 0.0, 0.0, 0, EMBER);
+            }
+            return;
+        }
         if (style == SmokeStyle.COLOURFUL) {
             p.getWorld().spawnParticle(Particle.DUST, tip.clone().add(0, 0.05, 0), 1, 0.01, 0.02, 0.01, 0, colourful(0.6f));
             return;
@@ -186,6 +196,24 @@ final class SmokeFx {
             }
             w.spawnParticle(Particle.END_ROD, mouth.clone().add(dir.clone().multiply(0.4)), 2 + (int) dragSeconds,
                     0.15, 0.1, 0.15, 0.01);
+            return;
+        }
+        if (style == SmokeStyle.CIGAR) {
+            // a thick, slow, blue-grey cigar plume that rolls forward and hangs in the air
+            int puffs = 8 + (int) Math.round(dragSeconds * 8);
+            for (int i = 0; i < puffs; i++) {
+                double d = 0.15 + r.nextDouble() * (0.45 + dragSeconds * 0.2);
+                Location at = mouth.clone().add(dir.clone().multiply(d))
+                        .add(r.nextGaussian() * 0.07 * d * 3, r.nextGaussian() * 0.04 + d * 0.1, r.nextGaussian() * 0.07 * d * 3);
+                w.spawnParticle(Particle.DUST, at, 1, 0.02, 0.02, 0.02, 0,
+                        new Particle.DustOptions(r.nextBoolean() ? CIGAR_SMOKE : CIGAR_SMOKE_LIGHT, 1.4f + r.nextFloat() * 1.4f));
+            }
+            int lingering = 2 + (int) Math.round(dragSeconds * 1.5);
+            for (int i = 0; i < lingering; i++) {
+                Vector v = dir.clone().multiply(0.4).add(new Vector(0, 0.12, 0));
+                w.spawnParticle(Particle.CAMPFIRE_COSY_SMOKE, mouth.clone().add(dir.clone().multiply(0.2 * i)),
+                        0, v.getX(), v.getY(), v.getZ(), 0.01);
+            }
             return;
         }
         int puffs = 4 + (int) Math.round(dragSeconds * 5);

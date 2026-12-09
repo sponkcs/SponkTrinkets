@@ -116,14 +116,14 @@ public final class SmokingListener implements Listener {
     }
 
     private void leftClickPack(Player player, ItemStack pack) {
-        if (!items.isPackOpen(pack)) {
-            player.sendActionBar(Component.text("Open the pack first (right-click).", NamedTextColor.GRAY));
-            return;
-        }
         Brand brand = items.brand(pack);
         if (brand == null) return;
+        if (!items.isPackOpen(pack)) {
+            player.sendActionBar(Component.text("Open the " + brand.container() + " first (right-click).", NamedTextColor.GRAY));
+            return;
+        }
         if (!items.takeFromPack(pack)) {
-            player.sendActionBar(Component.text("The pack is empty.", NamedTextColor.GRAY));
+            player.sendActionBar(Component.text("The " + brand.container() + " is empty.", NamedTextColor.GRAY));
             return;
         }
         player.getInventory().setItemInMainHand(pack);

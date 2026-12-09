@@ -42,6 +42,8 @@ public final class SponkTrinketsCommand implements TabExecutor {
         TrinketItems items = plugin.items();
         return Map.of(
                 "pack", (brand, n) -> items.pack(brand, plugin.settings().packSize(brand)),
+                "box", (brand, n) -> items.pack(brand, plugin.settings().packSize(brand)),
+                "cigar", (brand, n) -> items.cigarette(brand),
                 "cigarette", (brand, n) -> items.cigarette(brand),
                 "butt", (brand, n) -> items.butt(brand)
         );
@@ -51,7 +53,9 @@ public final class SponkTrinketsCommand implements TabExecutor {
         List<String> ids = new ArrayList<>();
         for (TrinketItems.LighterVariant v : TrinketItems.LighterVariant.values()) ids.add(v.id);
         for (Brand brand : Brand.ALL.values()) {
-            for (String type : List.of("pack", "cigarette", "butt")) ids.add(brand.id() + "_" + type);
+            for (String type : brand.cigar() ? List.of("box", "cigar", "butt") : List.of("pack", "cigarette", "butt")) {
+                ids.add(brand.id() + "_" + type);
+            }
         }
         return ids;
     }
