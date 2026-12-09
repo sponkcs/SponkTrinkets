@@ -449,7 +449,7 @@ def ouroboros(im, cx, cy, R):
     """Purple dragon in a ring, biting its own tail. Head at the top, body runs clockwise and tapers to the tail."""
     layer = Image.new("RGBA", im.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
-    start, end = -70, 273                                                # degrees, 0 = right, clockwise (screen); tail ends in the jaws
+    start, end = -76, 270                                                # degrees, 0 = right, clockwise (screen); tail ends in the jaws
     n = 260
     pts = []
     for i in range(n + 1):
@@ -482,19 +482,38 @@ def ouroboros(im, cx, cy, R):
     hx, hy, hw, ha = pts[0]
     fwd = (_m.sin(ha), -_m.cos(ha))                                      # counter-clockwise tangent
     side = (_m.cos(ha), _m.sin(ha))                                      # outward
+    HS = 1.45                                                            # head size
     def P(f, s):
+        f, s = f * HS, s * HS + 0.04
         return (hx + fwd[0] * f * R + side[0] * s * R, hy + fwd[1] * f * R + side[1] * s * R)
-    d.polygon([P(-0.08, 0.2), P(0.18, 0.17), P(0.36, 0.06), P(0.38, -0.02), P(0.2, -0.12), P(-0.08, -0.2)],
-              fill=CH_PURPLE + (255,), outline=CH_PURPLE_DK + (255,), width=max(2, int(R * 0.02)))
-    d.polygon([P(0.0, 0.17), P(-0.2, 0.38), P(0.06, 0.2)], fill=CH_PURPLE_DK + (255,))                    # horns
-    d.polygon([P(0.08, 0.15), P(-0.06, 0.34), P(0.14, 0.17)], fill=CH_PURPLE_DK + (255,))
-    ex, ey = P(0.14, 0.07)
-    q = R * 0.035
-    d.ellipse((ex - q * 1.4, ey - q, ex + q * 1.4, ey + q), fill=(255, 220, 90, 255))                        # eye
-    d.ellipse((ex - q * 0.35, ey - q, ex + q * 0.35, ey + q), fill=(30, 10, 40, 255))
-    d.line((*P(0.2, -0.02), *P(0.37, -0.02)), fill=CH_PURPLE_DK + (255,), width=max(2, int(R * 0.015)))      # jaw line
-    nx, ny = P(0.33, 0.07)
-    d.ellipse((nx - R * 0.012, ny - R * 0.012, nx + R * 0.012, ny + R * 0.012), fill=CH_PURPLE_DK + (255,))
+    lw = max(2, int(R * 0.018))
+    dk, body_c, belly = CH_PURPLE_DK + (255,), CH_PURPLE + (255,), CH_PURPLE_LT + (255,)
+    # neck frill: a fan of spines behind the head
+    for f0, s0, f1, s1 in ((-0.12, 0.2, -0.3, 0.36), (-0.14, 0.08, -0.36, 0.14), (-0.13, -0.04, -0.34, -0.12)):
+        d.polygon([P(f0, s0 - 0.07), P(f1, s1), P(f0 + 0.04, s0 + 0.05)], fill=dk)
+    # two long horns sweeping back
+    d.polygon([P(0.02, 0.22), P(-0.4, 0.46), P(-0.34, 0.4), P(0.1, 0.19)], fill=dk)
+    d.polygon([P(-0.02, 0.15), P(-0.36, 0.27), P(-0.31, 0.22), P(0.05, 0.12)], fill=dk)
+    # lower jaw, open around the tail
+    d.polygon([P(-0.08, -0.04), P(0.18, -0.06), P(0.44, -0.1), P(0.42, -0.16), P(0.16, -0.2), P(-0.1, -0.2)],
+              fill=belly, outline=dk, width=lw)
+    for k in range(4):                                                        # lower teeth
+        f = 0.2 + k * 0.06
+        d.polygon([P(f, -0.08), P(f + 0.02, -0.03), P(f + 0.04, -0.08)], fill=(255, 250, 240, 255))
+    # skull and long snout with a brow ridge
+    d.polygon([P(-0.14, 0.2), P(0.02, 0.25), P(0.14, 0.24), P(0.24, 0.17), P(0.44, 0.1), P(0.5, 0.05),
+               P(0.48, -0.01), P(0.2, 0.0), P(-0.06, -0.02), P(-0.14, 0.06)], fill=body_c, outline=dk, width=lw)
+    for k in range(4):                                                        # upper fangs
+        f = 0.22 + k * 0.06
+        d.polygon([P(f, 0.0), P(f + 0.02, -0.06), P(f + 0.04, 0.0)], fill=(255, 250, 240, 255))
+    d.line((*P(0.02, 0.2), *P(0.22, 0.15)), fill=dk, width=lw)               # brow ridge
+    ex, ey = P(0.12, 0.12)                                                    # eye under the brow
+    q = R * 0.055
+    d.ellipse((ex - q * 1.3, ey - q, ex + q * 1.3, ey + q), fill=(255, 220, 90, 255))
+    d.ellipse((ex - q * 0.3, ey - q * 0.95, ex + q * 0.3, ey + q * 0.95), fill=(30, 10, 40, 255))
+    nx, ny = P(0.44, 0.07)                                                    # nostril
+    d.ellipse((nx - R * 0.016, ny - R * 0.012, nx + R * 0.016, ny + R * 0.012), fill=dk)
+    d.line((*P(0.46, 0.02), *P(0.56, -0.08), *P(0.52, -0.2)), fill=dk, width=max(2, int(R * 0.012)))   # whisker
     im.alpha_composite(layer)
 
 
