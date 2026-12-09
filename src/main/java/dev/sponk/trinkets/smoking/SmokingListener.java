@@ -129,7 +129,6 @@ public final class SmokingListener implements Listener {
         player.getInventory().setItemInMainHand(pack);
         give(player, items.cigarette(brand));
         player.playSound(player.getLocation(), Sound.ITEM_BUNDLE_REMOVE_ONE, SoundCategory.PLAYERS, 0.6f, 1.6f);
-        player.sendActionBar(Component.text(items.packCount(pack) + " left in the pack", NamedTextColor.GRAY));
     }
 
     // ------------------------------------------------------------------ cigarette

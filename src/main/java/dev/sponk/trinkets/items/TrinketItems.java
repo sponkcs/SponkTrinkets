@@ -292,15 +292,12 @@ public final class TrinketItems {
         Brand brand = brand(stack);
         int count = packCount(stack);
         boolean open = isPackOpen(stack);
-        int size = plugin.settings().packSize(brand);
         stack.editMeta(meta -> {
             meta.setItemModel(model(brand.id() + (open ? "_pack_open" : "_pack")));
             meta.itemName(Component.text(brand.packName(), brand.color()));
             List<Component> lore = new ArrayList<>();
             lore.add(line(brand.tagline(), NamedTextColor.GRAY));
-            lore.add(Component.empty());
-            lore.add(line("Cigarettes: ", NamedTextColor.GRAY)
-                    .append(Component.text(count + "/" + size, count > 0 ? NamedTextColor.WHITE : NamedTextColor.DARK_GRAY)));
+            lore.add(Component.empty());               // no count shown: packs still run out, it's just not displayed
             lore.add(line("Right-click to " + (open ? "close." : "open."), NamedTextColor.DARK_GRAY));
             if (open) lore.add(line(count > 0 ? "Left-click to take one out." : "Empty.", NamedTextColor.DARK_GRAY));
             meta.lore(lore);
