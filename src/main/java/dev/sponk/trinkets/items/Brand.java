@@ -57,17 +57,18 @@ public record Brand(String id, String packName, String cigaretteName, String tag
             20
     );
 
-    // ---- fantasy brands, styled after fancy Chinese packaging
+    // ---- fantasy brands: Dragon Puff is styled after fancy Chinese packaging
     public static final Brand DRAGON_PUFF = new Brand("dragon_puff", "Dragon Puff", "Dragon Puff",
             "Golden scale blend · Breathes fire so you don't have to", TextColor.color(0xE0B050), 20);
-    public static final Brand PANDAMONIUM = new Brand("pandamonium", "Pandamonium", "Pandamonium Slim",
-            "Ruckus-grade bamboo leaf · Slim 100's", TextColor.color(0x3FBF8F), 20);
-    public static final Brand KUNG_PUFF = new Brand("kung_puff", "Kung Puff", "Kung Puff",
-            "Hi-yah! Extra strong", TextColor.color(0xFF8A1F), 20);
+    // ---- styled after classic American packs
+    public static final Brand PANDAMONIUM = new Brand("pandamonium", "Pandamonium", "Pandamonium",
+            "Turkish & domestic bamboo blend", TextColor.color(0xE2C478), 20);
+    public static final Brand KUNG_PUFF = new Brand("kung_puff", "Kung Puff", "Kung Puff 100",
+            "Menthol kick · 100's · Hi-yah!", TextColor.color(0x22B5B5), 20);
     public static final Brand LUCKY_STROKE = new Brand("lucky_stroke", "Lucky Stroke", "Lucky Stroke",
-            "Ink-cured tobacco · One stroke, one smoke", TextColor.color(0xE04040), 20);
+            "It's toasty", TextColor.color(0xE04040), 20);
     public static final Brand HOLY_SMOKES = new Brand("holy_smokes", "Holy Smokes", "Holy Smoke",
-            "Smoke in every colour", TextColor.color(0xC89BFF), 20, SmokeStyle.COLOURFUL);
+            "Famous cloudy cigarettes · Smoke in every colour", TextColor.color(0xE8C060), 20, SmokeStyle.COLOURFUL);
 
     public static final Map<String, Brand> ALL = new LinkedHashMap<>();
 

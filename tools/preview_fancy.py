@@ -15,17 +15,17 @@ GREY = (150, 146, 150)
 
 BRANDS = [
     ("dragon_puff", "Dragon Puff", (224, 176, 80), "Breathes fire so you don't have to"),
-    ("pandamonium", "Pandamonium", (63, 191, 143), "Ruckus-grade bamboo leaf · slim 100's"),
-    ("kung_puff", "Kung Puff", (255, 138, 31), "Hi-yah! Extra strong"),
-    ("lucky_stroke", "Lucky Stroke", (224, 64, 64), "One stroke, one smoke"),
-    ("holy_smokes", "Holy Smokes", (200, 155, 255), "Smoke in every colour ✦ rainbow smoke"),
+    ("pandamonium", "Pandamonium", (226, 196, 120), "Turkish & domestic bamboo blend"),
+    ("kung_puff", "Kung Puff", (34, 181, 181), "Menthol kick · 100's"),
+    ("lucky_stroke", "Lucky Stroke", (224, 64, 64), "It's toasty"),
+    ("holy_smokes", "Holy Smokes", (232, 192, 96), "Smoke in every colour ✦ rainbow smoke"),
 ]
 
 W, H = 1900, 1080
 img = Image.new("RGBA", (W, H), (24, 22, 28, 255))
 d = ImageDraw.Draw(img)
 d.text((60, 36), "SponkTrinkets · Fancy Packs", font=serif_b, fill=(240, 236, 228))
-d.text((62, 94), "Five silly brands in the style of fancy Chinese cigarette packaging. 20 per pack, same controls.",
+d.text((62, 94), "Dragon Puff in fancy Chinese style, four in classic American styles. 20 per pack, same controls.",
        font=sans(19), fill=GREY)
 
 

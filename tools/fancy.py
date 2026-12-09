@@ -1,5 +1,6 @@
-# Five silly fantasy brands in the style of fancy Chinese cigarette packaging (lacquer red and gold foil,
-# lucky clouds, seal stamps, pagodas): Dragon Puff, Pandamonium, Kung Puff, Lucky Stroke, Holy Smokes.
+# Five silly fantasy brands: Dragon Puff (fancy Chinese packaging: lacquer red, gold foil, lucky clouds) and four
+# in the style of classic American packs: Pandamonium (desert animal), Kung Puff (menthol swoosh),
+# Lucky Stroke (bullseye roundel), Holy Smokes (royal crest; rainbow smoke).
 # All flip-top boxes (Darkvale shape). Exec'd from make_pack.py (shares its namespace: pack_box, W/H/D, LID, ...).
 import math as _m
 
@@ -158,204 +159,195 @@ def dragon_front(w, h, back=False):
     return im.convert("RGB").resize((w, h), Image.LANCZOS)
 
 
-# ---------------------------------------------------------------- Pandamonium: pearl white, jade and gold
-JADE, JADE_DK = (24, 150, 110), (10, 100, 74)
+# ---------------------------------------------------------------- Pandamonium: tan desert pack (classic desert-animal style)
+NAVY = (28, 46, 104)
 
 
-def bamboo(d, x, y0, y1, w):
-    d.rectangle((x - w / 2, y0, x + w / 2, y1), fill=(70, 160, 80, 255))
-    d.rectangle((x - w / 2, y0, x - w / 6, y1), fill=(110, 196, 110, 255))
-    seg = w * 3.2
-    y = y0 + seg
-    while y < y1:
-        d.rectangle((x - w * 0.62, y - w * 0.1, x + w * 0.62, y + w * 0.1), fill=(40, 120, 56, 255))
-        d.polygon([(x + w * 0.5, y), (x + w * 2.6, y - w * 0.9), (x + w * 1.0, y + w * 0.15)], fill=(70, 170, 80, 255))
-        y += seg
+def palm(d, x, base, h, col):
+    """Palm tree: leaning trunk and drooping fronds."""
+    tx, ty = x + h * 0.1, base - h
+    d.line((x, base, x + h * 0.04, base - h * 0.5, tx, ty), fill=col, width=int(h * 0.06), joint="curve")
+    for a, L in ((-170, 0.5), (-140, 0.42), (-40, 0.42), (-10, 0.5), (-95, 0.3)):
+        r = _m.radians(a)
+        pts = []
+        for i in range(9):
+            t = i / 8
+            pts.append((tx + _m.cos(r) * h * L * t, ty + _m.sin(r) * h * L * t + (h * 0.35 * L) * t * t * 1.4))
+        for i in range(len(pts) - 1):
+            d.line((pts[i], pts[i + 1]), fill=col, width=max(2, int(h * 0.07 * (1 - i / 9))))
 
 
-def panda(d, cx, cy, r):
-    black, white = (24, 22, 26, 255), (250, 250, 246, 255)
-    for sx in (-1, 1):
-        d.ellipse((cx + sx * r * 0.62 - r * 0.3, cy - r * 0.95, cx + sx * r * 0.62 + r * 0.3, cy - r * 0.35), fill=black)
-    d.ellipse((cx - r, cy - r * 0.8, cx + r, cy + r * 0.85), fill=white, outline=black, width=max(2, int(r * 0.04)))
-    for sx in (-1, 1):
-        d.ellipse((cx + sx * r * 0.38 - r * 0.22, cy - r * 0.32, cx + sx * r * 0.38 + r * 0.22, cy + r * 0.12),
-                  fill=black)
-        d.ellipse((cx + sx * r * 0.36 - r * 0.07, cy - r * 0.18, cx + sx * r * 0.36 + r * 0.07, cy - r * 0.04),
-                  fill=white)
-    d.ellipse((cx - r * 0.13, cy + r * 0.2, cx + r * 0.13, cy + r * 0.36), fill=black)
-    d.arc((cx - r * 0.22, cy + r * 0.25, cx, cy + r * 0.5), 20, 160, fill=black, width=max(2, int(r * 0.04)))
-    d.arc((cx, cy + r * 0.25, cx + r * 0.22, cy + r * 0.5), 20, 160, fill=black, width=max(2, int(r * 0.04)))
+def panda_side(d, cx, base, s):
+    """A panda standing proud on all fours, side view."""
+    black, white = (22, 20, 24), (250, 248, 240)
+    for lx in (-0.55, -0.25, 0.25, 0.55):                                      # legs
+        d.rounded_rectangle((cx + lx * s - s * 0.12, base - s * 0.5, cx + lx * s + s * 0.12, base), radius=s * 0.06,
+                            fill=black)
+    d.ellipse((cx - s * 0.8, base - s * 1.05, cx + s * 0.7, base - s * 0.35), fill=white)          # body
+    d.chord((cx - s * 0.25, base - s * 1.08, cx + s * 0.35, base - s * 0.32), 0, 360, fill=black)    # shoulder band
+    d.ellipse((cx + s * 0.45, base - s * 1.3, cx + s * 1.05, base - s * 0.72), fill=white)          # head
+    d.ellipse((cx + s * 0.5, base - s * 1.4, cx + s * 0.7, base - s * 1.2), fill=black)             # ears
+    d.ellipse((cx + s * 0.8, base - s * 1.42, cx + s * 1.0, base - s * 1.22), fill=black)
+    d.ellipse((cx + s * 0.78, base - s * 1.12, cx + s * 0.94, base - s * 0.94), fill=black)         # eye patch
+    d.ellipse((cx + s * 0.98, base - s * 0.98, cx + s * 1.1, base - s * 0.88), fill=black)          # nose
+    d.ellipse((cx - s * 0.92, base - s * 0.86, cx - s * 0.74, base - s * 0.7), fill=white)          # tail
 
 
 def panda_front(w, h, back=False):
     s = 4
     W4, H4 = w * s, h * s
-    im = gradient(W4, H4, (250, 248, 240), (232, 230, 220), seed=31).convert("RGBA")
+    im = gradient(W4, H4, (232, 202, 126), (204, 166, 92), seed=31).convert("RGBA")
     d = ImageDraw.Draw(im)
-    d.rectangle((0, 0, W4, H4 * 0.27), fill=JADE + (255,))
-    d.rectangle((0, H4 * 0.88, W4, H4), fill=JADE + (255,))
-    ys = seam_line(d, W4, H4)
-    draw_gold(im, lambda m: (m.line((0, H4 * 0.27, W4, H4 * 0.27), fill=255, width=s * 6),
-                             m.line((0, H4 * 0.88, W4, H4 * 0.88), fill=255, width=s * 6)), seed=1)
-    draw_gold(im, lambda m: fz_text(m, "PANDAMONIUM", fz_fit(F_SERIF_B, "PANDAMONIUM", W4 * 0.86, H4 * 0.08),
-                                   W4 / 2, H4 * 0.06, 255), seed=2)
-    d = ImageDraw.Draw(im)
-    fz_text(d, "熊 猫 闹", fz_fit(F_CJK, "熊 猫 闹", W4 * 0.4, H4 * 0.05), W4 / 2, H4 * 0.165, (250, 248, 240))
+    seam_line(d, W4, H4)
+    fz_text(d, "PANDAMONIUM", fz_fit(F_SERIF_B, "PANDAMONIUM", W4 * 0.88, H4 * 0.08), W4 / 2, H4 * 0.075, NAVY)
+    fz_text(d, "TURKISH & DOMESTIC BAMBOO BLEND", fz_fit(F_COND_B, "TURKISH & DOMESTIC BAMBOO BLEND", W4 * 0.74, H4 * 0.03),
+            W4 / 2, H4 * 0.18, NAVY)
     if not back:
-        bamboo(d, W4 * 0.1, H4 * 0.3, H4 * 0.86, W4 * 0.05)
-        bamboo(d, W4 * 0.86, H4 * 0.34, H4 * 0.86, W4 * 0.045)
-        cx, cy, r = W4 / 2, H4 * 0.55, W4 * 0.27
-        draw_gold(im, lambda m: m.ellipse((cx - r * 1.12, cy - r * 1.12, cx + r * 1.12, cy + r * 1.12), fill=255), seed=3)
-        d = ImageDraw.Draw(im)
-        d.ellipse((cx - r * 1.02, cy - r * 1.02, cx + r * 1.02, cy + r * 1.02), fill=JADE_DK + (255,))
-        panda(d, cx, cy + r * 0.1, r * 0.72)
-        fz_text(d, "RUCKUS-GRADE BAMBOO LEAF", fz_fit(F_COND_B, "RUCKUS-GRADE BAMBOO LEAF", W4 * 0.72, H4 * 0.03),
-                W4 / 2, H4 * 0.905, (250, 248, 240))
+        horizon = H4 * 0.72
+        sand = (176, 132, 70)
+        d.polygon([(W4 * 0.08, horizon), (W4 * 0.3, H4 * 0.5), (W4 * 0.52, horizon)], fill=sand)            # pyramids
+        d.polygon([(W4 * 0.3, H4 * 0.5), (W4 * 0.52, horizon), (W4 * 0.38, horizon)], fill=(150, 108, 54))
+        d.polygon([(W4 * 0.5, horizon), (W4 * 0.66, H4 * 0.56), (W4 * 0.82, horizon)], fill=sand)
+        d.polygon([(W4 * 0.66, H4 * 0.56), (W4 * 0.82, horizon), (W4 * 0.72, horizon)], fill=(150, 108, 54))
+        palm(d, W4 * 0.86, horizon, H4 * 0.24, (60, 80, 40))
+        palm(d, W4 * 0.12, horizon, H4 * 0.17, (60, 80, 40))
+        d.rectangle((0, horizon, W4, H4 * 0.86), fill=(214, 178, 106))
+        panda_side(d, W4 * 0.42, H4 * 0.8, W4 * 0.32)
+        d.rectangle((0, H4 * 0.88, W4, H4), fill=NAVY)
+        fz_text(d, "BAMBOO FILTERS", fz_fit(F_SERIF_B, "BAMBOO FILTERS", W4 * 0.6, H4 * 0.045), W4 / 2, H4 * 0.905,
+                (240, 220, 160))
     else:
-        fz_text(d, "SLIM 100's", fz_fit(F_SANS_B, "SLIM 100's", W4 * 0.5, H4 * 0.05), W4 / 2, H4 * 0.55, JADE_DK)
+        panda_side(d, W4 * 0.42, H4 * 0.66, W4 * 0.24)
+        fz_text(d, "Choosy pandas choose Pandamonium", fz_fit(F_SERIF_B, "Choosy pandas choose Pandamonium", W4 * 0.84,
+                H4 * 0.035), W4 / 2, H4 * 0.78, NAVY)
     return im.convert("RGB").resize((w, h), Image.LANCZOS)
 
 
-# ---------------------------------------------------------------- Kung Puff: black, gold tiger stripes, red seal
-def stripes(m, W4, H4):
-    for i, y in enumerate(np.linspace(H4 * 0.32, H4 * 0.9, 7)):
-        for side in (-1, 1):
-            x0 = 0 if side < 0 else W4
-            pts = [(x0, y - H4 * 0.02), (x0 - side * W4 * (0.26 - 0.02 * (i % 3)), y + H4 * 0.015),
-                   (x0, y + H4 * 0.035)]
-            m.polygon(pts, fill=255)
+# ---------------------------------------------------------------- Kung Puff: white menthol pack with a teal swoosh
+TEAL, TEAL_LT, ORANGE = (0, 146, 146), (90, 200, 196), (238, 116, 34)
+
+
+def swoosh(d, W4, H4, fill):
+    """A big boomerang swoosh, like a flying kick, low-left to high-right."""
+    top, bot = [], []
+    for i in range(41):
+        t = i / 40
+        x = W4 * (-0.05 + 1.12 * t)
+        y = H4 * (0.86 - 0.5 * t ** 1.4)
+        th = H4 * (0.03 + 0.16 * _m.sin(_m.pi * min(1, t * 1.15)))
+        top.append((x, y - th))
+        bot.append((x, y + th * 0.35))
+    d.polygon(top + bot[::-1], fill=fill)
 
 
 def kung_front(w, h, back=False):
     s = 4
     W4, H4 = w * s, h * s
-    im = gradient(W4, H4, (30, 28, 32), (14, 12, 16), seed=41).convert("RGBA")
+    im = gradient(W4, H4, (252, 252, 250), (236, 238, 236), seed=41).convert("RGBA")
     d = ImageDraw.Draw(im)
-    d.rectangle((0, 0, W4, H4 * 0.2), fill=(232, 110, 24, 255))
-    ys = seam_line(d, W4, H4)
-    draw_gold(im, lambda m: fz_text(m, "KUNG PUFF", fz_fit(F_COND_B, "KUNG PUFF", W4 * 0.84, H4 * 0.12),
-                                   W4 / 2, H4 * 0.04, 255, stroke=s * 3, stroke_fill=255), seed=1)
-    d = ImageDraw.Draw(im)
-    fz_text(d, "KUNG PUFF", fz_fit(F_COND_B, "KUNG PUFF", W4 * 0.84, H4 * 0.12), W4 / 2, H4 * 0.04, (20, 18, 22))
-    draw_gold(im, lambda m: stripes(m, W4, H4), seed=2)
+    seam_line(d, W4, H4)
+    f = fz_fit("/usr/share/fonts/truetype/dejavu/DejaVuSans-BoldOblique.ttf", "Kung Puff", W4 * 0.82, H4 * 0.1)
+    fz_text(d, "Kung Puff", f, W4 / 2, H4 * 0.07, ORANGE)
+    fz_text(d, "M E N T H O L   K I C K", fz_fit(F_SANS_B, "M E N T H O L   K I C K", W4 * 0.6, H4 * 0.03), W4 / 2,
+            H4 * 0.19, TEAL)
     if not back:
+        swoosh(d, W4, H4, TEAL + (255,))
+        d2 = Image.new("RGBA", im.size, (0, 0, 0, 0))
+        sd = ImageDraw.Draw(d2)
+        swoosh(sd, W4, H4 * 0.96, TEAL_LT + (255,))
+        mask = Image.new("L", im.size, 0)
+        swoosh(ImageDraw.Draw(mask), W4, H4, 255)
+        im.alpha_composite(Image.composite(d2, Image.new("RGBA", im.size, (0, 0, 0, 0)), mask))
         d = ImageDraw.Draw(im)
-        cx, cy, r = W4 / 2, H4 * 0.55, W4 * 0.3
-        d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(232, 110, 24, 255))                             # sunset disc
-        seal(im, cx, cy, r * 1.15, "功夫")
-        d = ImageDraw.Draw(im)
-        fz_text(d, "HI-YAH!  EXTRA STRONG", fz_fit(F_COND_B, "HI-YAH!  EXTRA STRONG", W4 * 0.7, H4 * 0.04),
-                W4 / 2, H4 * 0.85, (232, 110, 24))
+        fz_text(d, "HI-YAH!", fz_fit(F_SANS_B, "HI-YAH!", W4 * 0.3, H4 * 0.04), W4 * 0.72, H4 * 0.9, ORANGE)
+        fz_text(d, "100's", fz_fit(F_SANS_B, "100's", W4 * 0.2, H4 * 0.04), W4 * 0.22, H4 * 0.36, TEAL)
     else:
-        seal(im, W4 / 2, H4 * 0.55, W4 * 0.3, "功")
+        swoosh(d, W4, H4 * 0.9, TEAL + (255,))
     return im.convert("RGB").resize((w, h), Image.LANCZOS)
 
 
-# ---------------------------------------------------------------- Lucky Stroke: rice paper, ink ensō, red seal
-def paper(w, h, seed):
-    rng = np.random.default_rng(seed)
-    base = np.ones((h, w, 3)) * np.array([240, 232, 212], float)
-    fib = Image.fromarray((rng.random((h // 4, w // 4)) * 255).astype(np.uint8)).resize((w, h), Image.BICUBIC)
-    base -= (np.asarray(fib)[..., None] / 255.0) * 14
-    return Image.fromarray(base.clip(0, 255).astype(np.uint8))
-
-
-def enso(d, cx, cy, r, s):
-    """Brush circle with dry-brush gaps, thick to thin."""
-    rng = _random_local = np.random.default_rng(7)
-    for i in range(330):
-        a = _m.radians(-60 + i)
-        t = i / 330
-        width = r * (0.22 * (1 - t) + 0.05)
-        x, y = cx + _m.cos(a) * r, cy + _m.sin(a) * r
-        for k in range(6):                                     # bristles
-            off = (k / 5 - 0.5) * width
-            if rng.random() < 0.08 + t * 0.25:
-                continue
-            bx, by = x + _m.cos(a) * off, y + _m.sin(a) * off
-            q = s * 2.2
-            d.ellipse((bx - q, by - q, bx + q, by + q), fill=(18, 16, 18, 255))
+# ---------------------------------------------------------------- Lucky Stroke: white pack, bullseye roundel
+LS_RED, LS_NAVY = (206, 30, 38), (26, 32, 52)
 
 
 def lucky_front(w, h, back=False):
     s = 4
     W4, H4 = w * s, h * s
-    im = paper(W4, H4, 51).convert("RGBA")
+    im = gradient(W4, H4, (252, 251, 247), (240, 238, 232), seed=51).convert("RGBA")
     d = ImageDraw.Draw(im)
-    ys = seam_line(d, W4, H4)
-    draw_gold(im, lambda m: border(m, W4, H4, W4 * 0.035, s * 3), seed=1)
-    d = ImageDraw.Draw(im)
-    fz_text(d, "LUCKY", fz_fit(F_SERIF_B, "LUCKY", W4 * 0.6, H4 * 0.075), W4 / 2, H4 * 0.055, (20, 18, 20))
-    fz_text(d, "STROKE", fz_fit(F_SERIF_B, "STROKE", W4 * 0.7, H4 * 0.075), W4 / 2, H4 * 0.15, (20, 18, 20))
+    seam_line(d, W4, H4)
+    fz_text(d, "SINCE WHENEVER", fz_fit(F_SANS_B, "SINCE WHENEVER", W4 * 0.4, H4 * 0.025), W4 / 2, H4 * 0.12, LS_NAVY)
+    cx, cy, r = W4 / 2, H4 * 0.56, W4 * 0.4 if not back else W4 * 0.3
+    d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=LS_NAVY)
+    d.ellipse((cx - r * 0.97, cy - r * 0.97, cx + r * 0.97, cy + r * 0.97), outline=(214, 168, 70), width=s * 2)
+    d.ellipse((cx - r * 0.8, cy - r * 0.8, cx + r * 0.8, cy + r * 0.8), fill=(252, 251, 247))
+    d.ellipse((cx - r * 0.66, cy - r * 0.66, cx + r * 0.66, cy + r * 0.66), fill=LS_RED)
+    d.ellipse((cx - r * 0.62, cy - r * 0.62, cx + r * 0.62, cy + r * 0.62), outline=(252, 251, 247), width=s * 2)
+    fz_text(d, "LUCKY", fz_fit(F_SERIF_B, "LUCKY", r * 1.0, r * 0.36), cx, cy - r * 0.38, (252, 251, 247))
+    fz_text(d, "STROKE", fz_fit(F_SERIF_B, "STROKE", r * 1.05, r * 0.36), cx, cy + r * 0.02, (252, 251, 247))
+    fz_text(d, "★ IT'S TOASTY ★", fz_fit(F_SANS_B, "★ IT'S TOASTY ★", r * 0.9, r * 0.11), cx, cy - r * 0.92,
+            (252, 251, 247))
+    fz_text(d, "FILTERS", fz_fit(F_SANS_B, "FILTERS", r * 0.6, r * 0.11), cx, cy + r * 0.83, (252, 251, 247))
     if not back:
-        cx, cy, r = W4 / 2, H4 * 0.56, W4 * 0.3
-        enso(d, cx, cy, r, s)
-        seal(im, cx + r * 0.05, cy + r * 0.05, r * 0.6, "福")
-        d = ImageDraw.Draw(im)
-        fz_text(d, "INK-CURED TOBACCO", fz_fit(F_SANS_B, "INK-CURED TOBACCO", W4 * 0.62, H4 * 0.03), W4 / 2,
-                H4 * 0.84, (150, 24, 30))
-        fz_text(d, "one stroke, one smoke", fz_fit(F_SERIF_B, "one stroke, one smoke", W4 * 0.55, H4 * 0.03),
-                W4 / 2, H4 * 0.885, (60, 56, 56))
-    else:
-        seal(im, W4 / 2, H4 * 0.55, W4 * 0.3, "福")
+        fz_text(d, "Lucky every time (mostly)", fz_fit(F_SERIF_B, "Lucky every time (mostly)", W4 * 0.7, H4 * 0.03),
+                W4 / 2, H4 * 0.9, LS_NAVY)
     return im.convert("RGB").resize((w, h), Image.LANCZOS)
 
 
-# ---------------------------------------------------------------- Holy Smokes: royal purple, gold pagoda, lanterns
-def pagoda(m, cx, base, w):
-    tiers = 5
-    for i in range(tiers):
-        tw = w * (1 - i * 0.15)
-        y = base - i * w * 0.33
-        m.rectangle((cx - tw * 0.32, y - w * 0.2, cx + tw * 0.32, y), fill=255)                     # wall
-        m.polygon([(cx - tw * 0.62, y - w * 0.18), (cx + tw * 0.62, y - w * 0.18),                 # roof, upturned ends
-                   (cx + tw * 0.48, y - w * 0.3), (cx - tw * 0.48, y - w * 0.3)], fill=255)
-        m.polygon([(cx - tw * 0.62, y - w * 0.18), (cx - tw * 0.7, y - w * 0.28), (cx - tw * 0.55, y - w * 0.22)], fill=255)
-        m.polygon([(cx + tw * 0.62, y - w * 0.18), (cx + tw * 0.7, y - w * 0.28), (cx + tw * 0.55, y - w * 0.22)], fill=255)
-    top = base - tiers * w * 0.33
-    m.rectangle((cx - w * 0.02, top - w * 0.35, cx + w * 0.02, top), fill=255)                       # spire
-    m.ellipse((cx - w * 0.06, top - w * 0.42, cx + w * 0.06, top - w * 0.3), fill=255)
+# ---------------------------------------------------------------- Holy Smokes: red pack with a winged, haloed crest
+HS_RED = (176, 24, 36)
+
+
+def wing(d, x, y, s, side, col):
+    for i in range(5):
+        L = s * (1.0 - i * 0.14)
+        d.ellipse((x + side * (s * 0.05 + i * s * 0.02) - (L if side < 0 else 0), y + i * s * 0.16 - s * 0.1,
+                   x + side * (s * 0.05 + i * s * 0.02) + (0 if side < 0 else L), y + i * s * 0.16 + s * 0.12), fill=col)
 
 
 def holy_front(w, h, back=False):
     s = 4
     W4, H4 = w * s, h * s
-    im = gradient(W4, H4, (74, 26, 110), (30, 10, 52), seed=61).convert("RGBA")
+    im = gradient(W4, H4, (196, 30, 42), (150, 14, 26), seed=61).convert("RGBA")
     d = ImageDraw.Draw(im)
-    rng = np.random.default_rng(6)
-    for _ in range(60):                                            # sparkles
-        x, y, q = rng.random() * W4, rng.random() * H4, rng.random() * s * 2 + s
-        d.ellipse((x - q, y - q, x + q, y + q), fill=(255, 240, 200, 160))
-    ys = seam_line(d, W4, H4)
-    draw_gold(im, lambda m: border(m, W4, H4, W4 * 0.04, s * 4), seed=1)
-    draw_gold(im, lambda m: fz_text(m, "HOLY SMOKES", fz_fit(F_SERIF_B, "HOLY SMOKES", W4 * 0.8, H4 * 0.085),
-                                   W4 / 2, H4 * 0.07, 255), seed=2)
-    draw_gold(im, lambda m: fz_text(m, "仙 烟", fz_fit(F_CJK, "仙 烟", W4 * 0.35, H4 * 0.06), W4 / 2, H4 * 0.17, 255), seed=3)
+    seam_line(d, W4, H4)
+    draw_gold(im, lambda m: border(m, W4, H4, W4 * 0.04, s * 3), seed=1)
+    draw_gold(im, lambda m: fz_text(m, "HOLY SMOKES", fz_fit(F_SERIF_B, "HOLY SMOKES", W4 * 0.8, H4 * 0.08),
+                                   W4 / 2, H4 * 0.08, 255), seed=2)
+    d = ImageDraw.Draw(im)
+    fz_text(d, "FAMOUS CLOUDY CIGARETTES", fz_fit(F_COND_B, "FAMOUS CLOUDY CIGARETTES", W4 * 0.66, H4 * 0.028),
+            W4 / 2, H4 * 0.185, (250, 240, 220))
     if not back:
-        for cx, cy, r in ((0.22, 0.4, 0.07), (0.8, 0.47, 0.06)):
-            draw_gold(im, lambda m, cx=cx, cy=cy, r=r: cloud(m, W4 * cx, H4 * cy, W4 * r, width=s * 4), seed=4)
-        draw_gold(im, lambda m: pagoda(m, W4 / 2, H4 * 0.8, W4 * 0.42), seed=5)
+        cx, cy, sw = W4 / 2, H4 * 0.55, W4 * 0.2
+        # rainbow arc (it's the colourful one)
+        for i, col in enumerate([(255, 120, 170), (255, 214, 102), (110, 230, 170), (120, 200, 255), (196, 150, 255)]):
+            rr = W4 * (0.36 - i * 0.025)
+            d.arc((cx - rr, cy - rr * 0.9, cx + rr, cy + rr * 0.9), 200, 340, fill=col, width=s * 5)
+        wing(d, cx - sw * 0.75, cy - sw * 0.3, sw * 1.2, -1, (250, 246, 236))
+        wing(d, cx + sw * 0.75, cy - sw * 0.3, sw * 1.2, 1, (250, 246, 236))
+        shield = [(cx - sw * 0.8, cy - sw * 0.9), (cx + sw * 0.8, cy - sw * 0.9), (cx + sw * 0.8, cy + sw * 0.2),
+                  (cx, cy + sw * 1.05), (cx - sw * 0.8, cy + sw * 0.2)]
+        draw_gold(im, lambda m: m.polygon(shield, fill=255), seed=3)
         d = ImageDraw.Draw(im)
-        # little glowing lanterns hanging under the eaves
-        base, pw = H4 * 0.8, W4 * 0.42
-        cols = [(255, 120, 170), (110, 230, 170), (255, 214, 102), (196, 150, 255), (120, 200, 255)]
-        k = 0
-        for i in range(4):
-            tw = pw * (1 - i * 0.15)
-            y = base - i * pw * 0.33 - pw * 0.18
-            for sx in (-1, 1):
-                x, q = W4 / 2 + sx * tw * 0.6, W4 * 0.016
-                col = cols[k % len(cols)]; k += 1
-                d.line((x, y, x, y + q * 1.2), fill=GOLD + (255,), width=s)
-                d.ellipse((x - q * 2.2, y + q * 0.2, x + q * 2.2, y + q * 4.6), fill=col + (70,))
-                d.rounded_rectangle((x - q, y + q * 1.2, x + q, y + q * 3.6), radius=q * 0.6, fill=col + (255,))
-        draw_gold(im, lambda m: m.rectangle((W4 * 0.08, H4 * 0.85, W4 * 0.92, H4 * 0.92), fill=255), seed=6)
+        inner = [(x + (cx - x) * 0.12, y + (cy - y) * 0.12) for x, y in shield]
+        d.polygon(inner, fill=HS_RED)
+        d.rectangle((cx - sw * 0.08, cy - sw * 0.7, cx + sw * 0.08, cy + sw * 0.6), fill=(250, 246, 236))   # cigarette
+        d.rectangle((cx - sw * 0.08, cy + sw * 0.25, cx + sw * 0.08, cy + sw * 0.6), fill=(214, 168, 70))
+        for k in range(3):                                                                                  # smoke curl
+            d.arc((cx - sw * 0.2, cy - sw * (1.0 + k * 0.22), cx + sw * 0.2, cy - sw * (0.7 + k * 0.22)), 90 if k % 2 else 270,
+                  270 if k % 2 else 90, fill=(250, 246, 236), width=s * 4)
+        draw_gold(im, lambda m: m.ellipse((cx - sw * 0.5, cy - sw * 1.95, cx + sw * 0.5, cy - sw * 1.6), outline=255,
+                                          width=s * 5), seed=4)                                             # halo
+        draw_gold(im, lambda m: m.rectangle((W4 * 0.12, cy + sw * 1.2, W4 * 0.88, cy + sw * 1.55), fill=255), seed=5)
         d = ImageDraw.Draw(im)
-        fz_text(d, "SMOKE IN EVERY COLOUR", fz_fit(F_COND_B, "SMOKE IN EVERY COLOUR", W4 * 0.74, H4 * 0.035),
-                W4 / 2, H4 * 0.87, (54, 18, 84))
+        fz_text(d, "IN FUMO CONFIDIMUS", fz_fit(F_SERIF_B, "IN FUMO CONFIDIMUS", W4 * 0.68, sw * 0.28), cx,
+                cy + sw * 1.26, HS_RED)
+        f = fz_fit("/usr/share/fonts/truetype/dejavu/DejaVuSerif-BoldItalic.ttf",
+                   "Wherever particular angels congregate", W4 * 0.8, H4 * 0.028)
+        fz_text(d, "Wherever particular angels congregate", f, W4 / 2, H4 * 0.89, (250, 240, 220))
     else:
-        draw_gold(im, lambda m: pagoda(m, W4 / 2, H4 * 0.75, W4 * 0.3), seed=7)
+        draw_gold(im, lambda m: fz_text(m, "SMOKE IN EVERY COLOUR", fz_fit(F_COND_B, "SMOKE IN EVERY COLOUR", W4 * 0.7,
+                                       H4 * 0.04), W4 / 2, H4 * 0.55, 255), seed=6)
     return im.convert("RGB").resize((w, h), Image.LANCZOS)
 
 
@@ -389,21 +381,21 @@ FANCY = {
                     {"filter": (196, 140, 76), "filter_speck": (170, 112, 56), "band": GOLD, "band_hi": GOLD_HI,
                      "paper": (246, 244, 238), "filter_end": (206, 150, 96), "filter_end_hi": (186, 128, 76)},
                     dict(filter_len=2.8, band_len=0.35, paper_full=6.8)),
-    "pandamonium": (panda_front, JADE, (250, 248, 240), "PANDAMONIUM", None,
-                    {"filter": (246, 246, 242), "filter_speck": (226, 226, 220), "band": JADE, "band_hi": (60, 190, 140),
-                     "paper": (250, 250, 246), "filter_end": (236, 236, 230), "filter_end_hi": (200, 200, 194)},
-                    dict(filter_len=3.4, band_len=0.25, paper_full=8.6, thick=0.75)),
-    "kung_puff": (kung_front, (22, 20, 24), (232, 110, 24), "KUNG PUFF", F_COND_B,
-                  {"filter": (232, 110, 24), "filter_speck": (200, 86, 16), "band": GOLD, "band_hi": GOLD_HI,
-                   "paper": (34, 32, 36), "filter_end": (220, 100, 20), "filter_end_hi": (180, 76, 12)},
-                  dict(filter_len=2.8, band_len=0.3, paper_full=6.8)),
-    "lucky_stroke": (lucky_front, (240, 232, 212), (20, 18, 20), "LUCKY STROKE", None,
-                     {"filter": (26, 24, 26), "filter_speck": (44, 42, 44), "band": (196, 30, 36), "band_hi": (230, 60, 60),
-                      "paper": (240, 232, 212), "filter_end": (30, 28, 30), "filter_end_hi": (60, 58, 60)},
+    "pandamonium": (panda_front, (214, 178, 106), (28, 46, 104), "PANDAMONIUM", None,
+                    {"filter": (204, 150, 80), "filter_speck": (178, 120, 56), "band": (176, 132, 60), "band_hi": (214, 170, 90),
+                     "paper": (250, 250, 246), "filter_end": (214, 160, 96), "filter_end_hi": (190, 136, 76)},
+                    dict(filter_len=2.8, band_len=0.25, paper_full=6.8)),
+    "kung_puff": (kung_front, (0, 146, 146), (252, 252, 250), "Kung Puff", "/usr/share/fonts/truetype/dejavu/DejaVuSans-BoldOblique.ttf",
+                  {"filter": (214, 160, 96), "filter_speck": (186, 128, 70), "band": (0, 146, 146), "band_hi": (90, 200, 196),
+                   "paper": (252, 252, 250), "filter_end": (220, 170, 110), "filter_end_hi": (196, 144, 86)},
+                  dict(filter_len=3.4, band_len=0.25, paper_full=8.6)),
+    "lucky_stroke": (lucky_front, (252, 251, 247), (206, 30, 38), "LUCKY STROKE", None,
+                     {"filter": (246, 246, 242), "filter_speck": (230, 230, 226), "band": (206, 30, 38), "band_hi": (236, 70, 70),
+                      "paper": (252, 252, 250), "filter_end": (240, 240, 236), "filter_end_hi": (214, 214, 210)},
                      dict(filter_len=2.8, band_len=0.3, paper_full=6.8)),
-    "holy_smokes": (holy_front, (54, 18, 84), GOLD, "HOLY SMOKES", None,
-                    {"filter": GOLD, "filter_speck": GOLD_HI, "band": (110, 230, 170), "band_hi": (170, 255, 210),
-                     "paper": (214, 196, 244), "filter_end": (200, 156, 64), "filter_end_hi": (160, 116, 40)},
+    "holy_smokes": (holy_front, (176, 24, 36), GOLD, "HOLY SMOKES", None,
+                    {"filter": (246, 244, 238), "filter_speck": (232, 228, 220), "band": GOLD, "band_hi": GOLD_HI,
+                     "paper": (252, 250, 246), "filter_end": (236, 232, 224), "filter_end_hi": (210, 204, 194)},
                     dict(filter_len=2.8, band_len=0.3, paper_full=6.8)),
 }
 

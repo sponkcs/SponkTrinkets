@@ -59,16 +59,15 @@ Messages show players by their `/nick` (display name); commands take usernames.
 
 ![Brickton Family Cigarettes](docs/brickton.png)
 
-- **Fancy packs**, five silly brands in the style of fancy Chinese cigarette packaging (gold foil, lucky clouds,
-  seal stamps). 20 per pack:
-  - **Dragon Puff** (`dragon_puff`): lacquer red and gold, a coiled dragon chasing a pearl. "Breathes fire so you
-    don't have to." Cork tip, gold band.
-  - **Pandamonium** (`pandamonium`): pearl white and jade, a panda medallion between bamboo. Slim 100s.
-  - **Kung Puff** (`kung_puff`): black with gold tiger stripes and a red 功夫 seal. "Hi-yah! Extra strong." Black
-    paper, orange tip.
-  - **Lucky Stroke** (`lucky_stroke`): rice paper, an ink brush circle and a red 福 seal. "One stroke, one smoke."
-  - **Holy Smokes** (`holy_smokes`): royal purple, a gold pagoda hung with lanterns. Its smoke comes out in
-    pastel rainbow colours with sparkles.
+- **Fancy packs**, five silly fantasy brands. 20 per pack:
+  - **Dragon Puff** (`dragon_puff`): in the style of fancy Chinese packaging. Lacquer red and gold foil, a coiled
+    dragon chasing a pearl, 龙烟. "Breathes fire so you don't have to." Cork tip, gold band.
+  - **Pandamonium** (`pandamonium`): classic tan desert-animal pack, a panda posing in front of pyramids and palm
+    trees. "Turkish & domestic bamboo blend", "Bamboo filters".
+  - **Kung Puff** (`kung_puff`): white menthol pack with a big teal swoosh. "Menthol kick", 100s.
+  - **Lucky Stroke** (`lucky_stroke`): white pack with a red-and-navy bullseye roundel. "It's toasty."
+  - **Holy Smokes** (`holy_smokes`): red pack with a gold crest given angel wings and a halo, "In fumo confidimus",
+    "Wherever particular angels congregate". Its smoke comes out in pastel rainbow colours with sparkles.
 
 ![fancy packs](docs/fancy_packs.png)
 
