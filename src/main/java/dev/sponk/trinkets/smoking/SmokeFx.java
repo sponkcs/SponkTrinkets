@@ -1,5 +1,6 @@
 package dev.sponk.trinkets.smoking;
 
+import dev.sponk.trinkets.items.Brand.SmokeStyle;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Particle;
@@ -17,7 +18,17 @@ final class SmokeFx {
     private static final Particle.DustOptions EMBER = new Particle.DustOptions(Color.fromRGB(255, 104, 24), 0.45f);
     private static final Vector UP = new Vector(0, 1, 0);
 
+    /** Holy Smokes palette: gold, jade, rose, lilac, sky. */
+    private static final Color[] COLOURFUL = {
+            Color.fromRGB(255, 214, 102), Color.fromRGB(110, 230, 170), Color.fromRGB(255, 140, 190),
+            Color.fromRGB(196, 150, 255), Color.fromRGB(120, 200, 255)};
+
     private SmokeFx() {}
+
+    private static Particle.DustOptions colourful(float size) {
+        Color c = COLOURFUL[ThreadLocalRandom.current().nextInt(COLOURFUL.length)];
+        return new Particle.DustOptions(c, size);
+    }
 
     /** Just in front of the mouth. */
     static Location mouth(Player p) {
@@ -47,9 +58,14 @@ final class SmokeFx {
     }
 
     /** Glowing ember and a wisp, while drawing. */
-    static void ember(Player p) {
+    static void ember(Player p, SmokeStyle style) {
         Location tip = raisedTip(p);
         World w = p.getWorld();
+        if (style == SmokeStyle.COLOURFUL) {
+            w.spawnParticle(Particle.DUST, tip, 2, 0.02, 0.02, 0.02, 0, colourful(0.5f));
+            if (ThreadLocalRandom.current().nextInt(3) == 0) w.spawnParticle(Particle.WAX_ON, tip, 1, 0.03, 0.03, 0.03, 0);
+            return;
+        }
         w.spawnParticle(Particle.DUST, tip, 2, 0.015, 0.015, 0.015, 0, EMBER);
         if (ThreadLocalRandom.current().nextInt(3) == 0) {
             w.spawnParticle(Particle.SMOKE, tip, 1, 0.01, 0.01, 0.01, 0.005);
@@ -57,8 +73,12 @@ final class SmokeFx {
     }
 
     /** Thin smoke rising from a lit cigarette held at the side. */
-    static void idleWisp(Player p, EquipmentSlot hand) {
+    static void idleWisp(Player p, EquipmentSlot hand, SmokeStyle style) {
         Location tip = handTip(p, hand);
+        if (style == SmokeStyle.COLOURFUL) {
+            p.getWorld().spawnParticle(Particle.DUST, tip.clone().add(0, 0.05, 0), 1, 0.01, 0.02, 0.01, 0, colourful(0.6f));
+            return;
+        }
         p.getWorld().spawnParticle(Particle.SMOKE, tip, 1, 0.01, 0.0, 0.01, 0.004);
         if (ThreadLocalRandom.current().nextInt(4) == 0) {
             p.getWorld().spawnParticle(Particle.DUST, tip, 1, 0.0, 0.0, 0.0, 0, EMBER);
@@ -66,11 +86,24 @@ final class SmokeFx {
     }
 
     /** A cloud blown forward from the mouth. Bigger after a longer drag. */
-    static void exhale(Player p, double dragSeconds) {
+    static void exhale(Player p, double dragSeconds, SmokeStyle style) {
         Location mouth = mouth(p);
         Vector dir = p.getEyeLocation().getDirection();
         World w = p.getWorld();
         ThreadLocalRandom r = ThreadLocalRandom.current();
+        if (style == SmokeStyle.COLOURFUL) {
+            // a drifting cloud of pastel puffs with a few sparkles, spread forward from the mouth
+            int puffs = 6 + (int) Math.round(dragSeconds * 7);
+            for (int i = 0; i < puffs; i++) {
+                double d = 0.15 + r.nextDouble() * (0.5 + dragSeconds * 0.25);
+                Location at = mouth.clone().add(dir.clone().multiply(d))
+                        .add(r.nextGaussian() * 0.08 * d * 3, r.nextGaussian() * 0.05 + d * 0.15, r.nextGaussian() * 0.08 * d * 3);
+                w.spawnParticle(Particle.DUST, at, 1, 0.02, 0.02, 0.02, 0, colourful(1.0f + r.nextFloat() * 1.2f));
+            }
+            w.spawnParticle(Particle.END_ROD, mouth.clone().add(dir.clone().multiply(0.4)), 2 + (int) dragSeconds,
+                    0.15, 0.1, 0.15, 0.01);
+            return;
+        }
         int puffs = 4 + (int) Math.round(dragSeconds * 5);
         for (int i = 0; i < puffs; i++) {
             Vector v = dir.clone().add(new Vector(r.nextGaussian() * 0.12, 0.08 + r.nextGaussian() * 0.06, r.nextGaussian() * 0.12));

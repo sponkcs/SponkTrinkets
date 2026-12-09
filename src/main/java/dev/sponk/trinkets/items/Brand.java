@@ -11,7 +11,15 @@ import java.util.Map;
  * "<id>_cigarette_50", "<id>_cigarette_25", "<id>_butt" and "<id>_pack_open".
  * Add new brands to {@link #ALL}.
  */
-public record Brand(String id, String packName, String cigaretteName, String tagline, TextColor color, int defaultPackSize) {
+public record Brand(String id, String packName, String cigaretteName, String tagline, TextColor color, int defaultPackSize,
+                    SmokeStyle smoke) {
+
+    /** How a brand's smoke looks. COLOURFUL = pastel rainbow smoke and sparkles. */
+    public enum SmokeStyle { NORMAL, COLOURFUL }
+
+    public Brand(String id, String packName, String cigaretteName, String tagline, TextColor color, int defaultPackSize) {
+        this(id, packName, cigaretteName, tagline, color, defaultPackSize, SmokeStyle.NORMAL);
+    }
 
     public static final Brand DARKVALE_CLASSIC = new Brand(
             "darkvale_classic",
@@ -49,6 +57,18 @@ public record Brand(String id, String packName, String cigaretteName, String tag
             20
     );
 
+    // ---- fantasy brands, styled after fancy Chinese packaging
+    public static final Brand DRAGON_PUFF = new Brand("dragon_puff", "Dragon Puff", "Dragon Puff",
+            "Golden scale blend · Breathes fire so you don't have to", TextColor.color(0xE0B050), 20);
+    public static final Brand PANDAMONIUM = new Brand("pandamonium", "Pandamonium", "Pandamonium Slim",
+            "Ruckus-grade bamboo leaf · Slim 100's", TextColor.color(0x3FBF8F), 20);
+    public static final Brand KUNG_PUFF = new Brand("kung_puff", "Kung Puff", "Kung Puff",
+            "Hi-yah! Extra strong", TextColor.color(0xFF8A1F), 20);
+    public static final Brand LUCKY_STROKE = new Brand("lucky_stroke", "Lucky Stroke", "Lucky Stroke",
+            "Ink-cured tobacco · One stroke, one smoke", TextColor.color(0xE04040), 20);
+    public static final Brand HOLY_SMOKES = new Brand("holy_smokes", "Holy Smokes", "Holy Smoke",
+            "Smoke in every colour", TextColor.color(0xC89BFF), 20, SmokeStyle.COLOURFUL);
+
     public static final Map<String, Brand> ALL = new LinkedHashMap<>();
 
     static {
@@ -56,6 +76,11 @@ public record Brand(String id, String packName, String cigaretteName, String tag
         ALL.put(PALADIN_RATION.id(), PALADIN_RATION);
         ALL.put(NUECLIPSE_SLIMS.id(), NUECLIPSE_SLIMS);
         ALL.put(BRICKTON_FAMILY.id(), BRICKTON_FAMILY);
+        ALL.put(DRAGON_PUFF.id(), DRAGON_PUFF);
+        ALL.put(PANDAMONIUM.id(), PANDAMONIUM);
+        ALL.put(KUNG_PUFF.id(), KUNG_PUFF);
+        ALL.put(LUCKY_STROKE.id(), LUCKY_STROKE);
+        ALL.put(HOLY_SMOKES.id(), HOLY_SMOKES);
     }
 
     public static Brand byId(String id) {

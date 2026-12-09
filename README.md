@@ -27,7 +27,7 @@ To change the models or textures:
 Commit the new zip, put the printed sha1 in `plugins/SponkTrinkets/config.yml`, and run `/sponktrinkets reload`.
 The zip is built with fixed timestamps, so the same input always gives the same sha1.
 
-Models are built from boxes in `tools/make_pack.py` (Paladin box in `tools/paladin.py`, NuEclipse in `tools/nueclipse.py`, Brickton in `tools/brickton.py`). How each item sits in first
+Models are built from boxes in `tools/make_pack.py` (Paladin box in `tools/paladin.py`, NuEclipse in `tools/nueclipse.py`, Brickton in `tools/brickton.py`, the fancy packs in `tools/fancy.py`). How each item sits in first
 person, third person, the inventory and item frames is the `*_DISPLAY` tables: change a rotation, nudge or scale and
 re-run.
 
@@ -58,6 +58,19 @@ Messages show players by their `/nick` (display name); commands take usernames.
   20 per pack. (The preview uses a stand-in brick texture from `tools/standins`.)
 
 ![Brickton Family Cigarettes](docs/brickton.png)
+
+- **Fancy packs**, five silly brands in the style of fancy Chinese cigarette packaging (gold foil, lucky clouds,
+  seal stamps). 20 per pack:
+  - **Dragon Puff** (`dragon_puff`): lacquer red and gold, a coiled dragon chasing a pearl. "Breathes fire so you
+    don't have to." Cork tip, gold band.
+  - **Pandamonium** (`pandamonium`): pearl white and jade, a panda medallion between bamboo. Slim 100s.
+  - **Kung Puff** (`kung_puff`): black with gold tiger stripes and a red 功夫 seal. "Hi-yah! Extra strong." Black
+    paper, orange tip.
+  - **Lucky Stroke** (`lucky_stroke`): rice paper, an ink brush circle and a red 福 seal. "One stroke, one smoke."
+  - **Holy Smokes** (`holy_smokes`): royal purple, a gold pagoda hung with lanterns. Its smoke comes out in
+    pastel rainbow colours with sparkles.
+
+![fancy packs](docs/fancy_packs.png)
 
 Pack sizes are under `pack-sizes:` in `config.yml`. New brands go in `items/Brand.java` plus models in `tools/`.
 

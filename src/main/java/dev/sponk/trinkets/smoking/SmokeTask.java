@@ -2,6 +2,7 @@ package dev.sponk.trinkets.smoking;
 
 import dev.sponk.trinkets.SponkTrinkets;
 import dev.sponk.trinkets.Settings;
+import dev.sponk.trinkets.items.Brand;
 import dev.sponk.trinkets.items.TrinketItems;
 import org.bukkit.Bukkit;
 import org.bukkit.Sound;
@@ -59,7 +60,7 @@ public final class SmokeTask extends BukkitRunnable {
                     p.getWorld().playSound(p.getLocation(), Sound.BLOCK_FIRE_AMBIENT, SoundCategory.PLAYERS, 0.25f, 1.9f);
                 }
                 drag.ticks += (int) PERIOD;
-                if (drag.ticks % 4 == 0) SmokeFx.ember(p);
+                if (drag.ticks % 4 == 0) SmokeFx.ember(p, style(p.getActiveItem()));
 
                 ItemStack held = p.getInventory().getItem(drag.hand);
                 double burnedIfStopped = items.isLit(held) ? items.burn(held) + drag.seconds() : 0;
@@ -86,7 +87,7 @@ public final class SmokeTask extends BukkitRunnable {
     private void finish(Player p, Drag drag) {
         ItemStack held = p.getInventory().getItem(drag.hand);
         if (!items.isLit(held)) return;
-        SmokeFx.exhale(p, drag.seconds());
+        SmokeFx.exhale(p, drag.seconds(), style(held));
         ItemStack after = items.addBurn(held, drag.seconds());
         p.getInventory().setItem(drag.hand, after);
         if (items.kind(after) == TrinketItems.Kind.BUTT) {
@@ -101,11 +102,16 @@ public final class SmokeTask extends BukkitRunnable {
         for (EquipmentSlot hand : new EquipmentSlot[]{EquipmentSlot.HAND, EquipmentSlot.OFF_HAND}) {
             ItemStack held = p.getInventory().getItem(hand);
             if (!items.isLit(held)) continue;
-            SmokeFx.idleWisp(p, hand);
+            SmokeFx.idleWisp(p, hand, style(held));
             if (s.idleBurnPerSecond() > 0) {
                 p.getInventory().setItem(hand, items.addBurn(held, s.idleBurnPerSecond()));
             }
         }
+    }
+
+    private Brand.SmokeStyle style(ItemStack cigarette) {
+        Brand brand = items.brand(cigarette);
+        return brand == null ? Brand.SmokeStyle.NORMAL : brand.smoke();
     }
 
     /** Called on shutdown so nobody loses a drag mid-way. */
