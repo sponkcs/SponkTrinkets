@@ -14,8 +14,9 @@ import java.util.Map;
 public record Brand(String id, String packName, String cigaretteName, String tagline, TextColor color, int defaultPackSize,
                     SmokeStyle smoke) {
 
-    /** How a brand's smoke looks. COLOURFUL = pastel rainbow smoke and sparkles. */
-    public enum SmokeStyle { NORMAL, COLOURFUL }
+    /** How a brand's smoke looks. COLOURFUL = pastel rainbow smoke and sparkles (unused for now);
+     *  CLOUDY = puffy white cloud particles, and every exhale blows a little cloud that hangs in the air. */
+    public enum SmokeStyle { NORMAL, COLOURFUL, CLOUDY }
 
     public Brand(String id, String packName, String cigaretteName, String tagline, TextColor color, int defaultPackSize) {
         this(id, packName, cigaretteName, tagline, color, defaultPackSize, SmokeStyle.NORMAL);
@@ -69,7 +70,7 @@ public record Brand(String id, String packName, String cigaretteName, String tag
             "It's toasty", TextColor.color(0xE04040), 20);
     /** "Clouds". The id stays holy_smokes so packs players already have keep working. */
     public static final Brand HOLY_SMOKES = new Brand("holy_smokes", "Clouds", "Cloud",
-            "Smoke in every colour", TextColor.color(0xE8C060), 20, SmokeStyle.COLOURFUL);
+            "Blow your own clouds", TextColor.color(0xE8C060), 20, SmokeStyle.CLOUDY);
 
     public static final Map<String, Brand> ALL = new LinkedHashMap<>();
 

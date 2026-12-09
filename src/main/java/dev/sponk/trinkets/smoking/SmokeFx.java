@@ -57,10 +57,56 @@ final class SmokeFx {
                 .subtract(0, 0.55, 0);
     }
 
+    /**
+     * Clouds exhale: a stream of white smoke from the mouth that gathers into a little puffy cloud in front of
+     * the player. The cloud is respawned a few times so it hangs in the air for about a second and drifts up.
+     */
+    private static void cloudPuff(Player p, Location mouth, Vector dir, double dragSeconds) {
+        World w = p.getWorld();
+        ThreadLocalRandom r = ThreadLocalRandom.current();
+        double size = 0.22 + dragSeconds * 0.09;                          // longer drag, bigger cloud
+        Location centre = mouth.clone().add(dir.clone().multiply(0.9 + dragSeconds * 0.15)).add(0, 0.1, 0);
+        for (int i = 0; i < 6; i++) {                                   // the stream
+            Vector v = dir.clone().multiply(0.12).add(new Vector(r.nextGaussian() * 0.01, 0.01, r.nextGaussian() * 0.01));
+            w.spawnParticle(Particle.WHITE_SMOKE, mouth, 0, v.getX(), v.getY(), v.getZ(), 1);
+        }
+        Vector flat = dir.clone().setY(0);
+        if (flat.lengthSquared() < 1.0E-4) flat = new Vector(0, 0, 1);
+        Vector right = flat.normalize().crossProduct(UP).normalize();
+        // cloud silhouette: a few overlapping puffs side by side, the middle one tallest
+        double[][] puffs = {{-0.9, 0.0, 0.45}, {-0.35, 0.25, 0.6}, {0.3, 0.18, 0.55}, {0.85, 0.0, 0.42}, {0.0, -0.15, 0.6}};
+        org.bukkit.plugin.Plugin plugin = org.bukkit.plugin.java.JavaPlugin.getProvidingPlugin(SmokeFx.class);
+        for (int wave = 0; wave < 4; wave++) {
+            final int fw = wave;
+            Runnable spawn = () -> {
+                if (!p.isValid()) return;
+                Location c = centre.clone().add(0, fw * 0.06, 0);       // drifts up
+                int n = (int) (10 + dragSeconds * 6);
+                for (int i = 0; i < n; i++) {
+                    double[] pf = puffs[r.nextInt(puffs.length)];
+                    double a = r.nextDouble() * Math.PI * 2, rr = Math.sqrt(r.nextDouble()) * pf[2];
+                    double x = (pf[0] + Math.cos(a) * rr) * size, y = (pf[1] + Math.sin(a) * rr) * size;
+                    Location at = c.clone().add(right.clone().multiply(x)).add(0, y, 0)
+                            .add(dir.clone().multiply(r.nextGaussian() * 0.04));
+                    w.spawnParticle(Particle.CLOUD, at, 0, 0, 1, 0, 0.004);
+                }
+            };
+            if (wave == 0) spawn.run();
+            else org.bukkit.Bukkit.getScheduler().runTaskLater(plugin, spawn, wave * 5L);
+        }
+    }
+
     /** Glowing ember and a wisp, while drawing. */
     static void ember(Player p, SmokeStyle style) {
         Location tip = raisedTip(p);
         World w = p.getWorld();
+        if (style == SmokeStyle.CLOUDY) {
+            w.spawnParticle(Particle.DUST, tip, 1, 0.01, 0.01, 0.01, 0, EMBER);
+            if (ThreadLocalRandom.current().nextInt(2) == 0) {
+                w.spawnParticle(Particle.CLOUD, tip.clone().add(0, 0.04, 0), 0, 0, 1, 0, 0.012);   // drifts straight up
+            }
+            return;
+        }
         if (style == SmokeStyle.COLOURFUL) {
             w.spawnParticle(Particle.DUST, tip, 2, 0.02, 0.02, 0.02, 0, colourful(0.5f));
             if (ThreadLocalRandom.current().nextInt(3) == 0) w.spawnParticle(Particle.WAX_ON, tip, 1, 0.03, 0.03, 0.03, 0);
@@ -75,6 +121,10 @@ final class SmokeFx {
     /** Thin smoke rising from a lit cigarette held at the side. */
     static void idleWisp(Player p, EquipmentSlot hand, SmokeStyle style) {
         Location tip = handTip(p, hand);
+        if (style == SmokeStyle.CLOUDY) {
+            p.getWorld().spawnParticle(Particle.CLOUD, tip.clone().add(0, 0.06, 0), 0, 0, 1, 0, 0.01);
+            return;
+        }
         if (style == SmokeStyle.COLOURFUL) {
             p.getWorld().spawnParticle(Particle.DUST, tip.clone().add(0, 0.05, 0), 1, 0.01, 0.02, 0.01, 0, colourful(0.6f));
             return;
@@ -91,6 +141,10 @@ final class SmokeFx {
         Vector dir = p.getEyeLocation().getDirection();
         World w = p.getWorld();
         ThreadLocalRandom r = ThreadLocalRandom.current();
+        if (style == SmokeStyle.CLOUDY) {
+            cloudPuff(p, mouth, dir, dragSeconds);
+            return;
+        }
         if (style == SmokeStyle.COLOURFUL) {
             // a drifting cloud of pastel puffs with a few sparkles, spread forward from the mouth
             int puffs = 6 + (int) Math.round(dragSeconds * 7);

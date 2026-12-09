@@ -18,7 +18,7 @@ BRANDS = [
     ("pandamonium", "Pandamonium", (226, 196, 120), "Bamboo blend · bamboo filters"),
     ("kung_puff", "Kung Puff", (34, 181, 181), "Menthol kick · 100's"),
     ("lucky_stroke", "Lucky Stroke", (224, 64, 64), "It's toasty"),
-    ("holy_smokes", "Clouds", (232, 192, 96), "Smoke in every colour ✦ rainbow smoke"),
+    ("holy_smokes", "Clouds", (232, 192, 96), "Blow your own clouds ✦ cloud smoke"),
 ]
 
 W, H = 1900, 1080
@@ -46,7 +46,7 @@ for i, (key, name, col, line) in enumerate(BRANDS):
     img.alpha_composite(cig, (x + 26, y + 560))
     if key == "holy_smokes":                                        # rainbow smoke, illustrated
         rnd = random.Random(3)
-        cols = [(255, 214, 102), (110, 230, 170), (255, 140, 190), (196, 150, 255), (120, 200, 255)]
+        cols = [(255, 255, 255), (242, 242, 246), (228, 230, 236)]                    # white cloud smoke
         dd = ImageDraw.Draw(img)
         for k in range(40):
             px, py = x + 262 + rnd.gauss(0, 5 + k * 0.6) + k * 0.8, y + 690 - k * 3.4 + rnd.gauss(0, 5)
