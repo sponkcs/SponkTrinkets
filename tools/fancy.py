@@ -159,68 +159,19 @@ def dragon_front(w, h, back=False):
     return im.convert("RGB").resize((w, h), Image.LANCZOS)
 
 
-# ---------------------------------------------------------------- Pandamonium: tan desert pack (classic desert-animal style)
+# ---------------------------------------------------------------- Pandamonium: tan pack (classic desert-animal style), panda face logo
 NAVY = (28, 46, 104)
 
 
-def palm(d, x, base, h, col):
-    """Palm tree: leaning trunk and drooping fronds."""
-    tx, ty = x + h * 0.1, base - h
-    d.line((x, base, x + h * 0.04, base - h * 0.5, tx, ty), fill=col, width=int(h * 0.06), joint="curve")
-    for a, L in ((-170, 0.5), (-140, 0.42), (-40, 0.42), (-10, 0.5), (-95, 0.3)):
-        r = _m.radians(a)
-        pts = []
-        for i in range(9):
-            t = i / 8
-            pts.append((tx + _m.cos(r) * h * L * t, ty + _m.sin(r) * h * L * t + (h * 0.35 * L) * t * t * 1.4))
-        for i in range(len(pts) - 1):
-            d.line((pts[i], pts[i + 1]), fill=col, width=max(2, int(h * 0.07 * (1 - i / 9))))
-
-
-def panda_side(im, cx, base, s):
-    """Pandamonium mascot: a chubby panda sitting up, munching a bamboo stalk, wearing a little tiara.
-    s = overall height. Drawn on its own layer, then given a navy outline and a soft ground shadow."""
-    black, white, shade = (26, 24, 30, 255), (252, 250, 244, 255), (222, 218, 210, 255)
-    pad = (120, 110, 116, 255)
-    green, green_dk, green_lt = (104, 168, 72, 255), (60, 112, 44, 255), (150, 204, 104, 255)
+def panda_face(im, cx, cy, s):
+    """Pandamonium logo: just the panda's face, in its little tiara, munching a bamboo leaf. s = face width."""
+    black, white = (26, 24, 30, 255), (252, 250, 244, 255)
+    green = (104, 168, 72, 255)
     layer = Image.new("RGBA", im.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
-    u = s / 10.0                                                    # drawing unit
-
-    # body: a big round pear, belly shading
-    d.ellipse((cx - 3.3 * u, base - 6.0 * u, cx + 3.3 * u, base - 0.2 * u), fill=white)
-    d.ellipse((cx - 2.3 * u, base - 4.2 * u, cx + 2.3 * u, base - 0.4 * u), fill=shade)
-    d.ellipse((cx - 2.0 * u, base - 4.4 * u, cx + 2.0 * u, base - 0.9 * u), fill=white)
-    # back legs: chunky black, sticking out front, with paw pads
-    for sx in (-1, 1):
-        d.ellipse((cx + sx * 1.4 * u - 1.6 * u, base - 2.4 * u, cx + sx * 1.4 * u + 1.6 * u, base + 0.1 * u), fill=black)
-        px = cx + sx * 2.0 * u
-        d.ellipse((px - 0.8 * u, base - 1.5 * u, px + 0.8 * u, base - 0.1 * u), fill=black)
-        d.ellipse((px - 0.45 * u, base - 1.15 * u, px + 0.45 * u, base - 0.35 * u), fill=pad)
-        for k in (-0.4, 0.0, 0.4):
-            d.ellipse((px + k * u - 0.14 * u, base - 1.45 * u, px + k * u + 0.14 * u, base - 1.17 * u), fill=pad)
-    # shoulder band across the top of the chest
-    d.chord((cx - 3.4 * u, base - 6.6 * u, cx + 3.4 * u, base - 2.6 * u), 180, 360, fill=black)
-    # bamboo stalk held in both paws, leaning a little
-    def seg(x0, y0, x1, y1, w):
-        d.line((x0, y0, x1, y1), fill=green, width=int(w))
-        d.line((x0 - w * 0.25, y0, x1 - w * 0.25, y1), fill=green_lt, width=int(w * 0.25))
-    sx0, sy0, sx1, sy1 = cx + 0.3 * u, base - 0.6 * u, cx + 1.9 * u, base - 7.0 * u      # up to its mouth
-    seg(sx0, sy0, sx1, sy1, 0.7 * u)
-    for t in (0.22, 0.48, 0.74):                                                     # nodes
-        x, y = sx0 + (sx1 - sx0) * t, sy0 + (sy1 - sy0) * t
-        d.line((x - 0.45 * u, y + 0.05 * u, x + 0.45 * u, y - 0.05 * u), fill=green_dk, width=int(0.18 * u))
-    for (t, dx, dy) in ((0.92, 1.8, -0.6), (1.0, 1.2, -1.4), (0.82, 1.7, 0.3)):     # leaves, sticking out sideways
-        x, y = sx0 + (sx1 - sx0) * t, sy0 + (sy1 - sy0) * t
-        d.polygon([(x, y), (x + dx * 0.5 * u, y + dy * u - 0.35 * u), (x + dx * u, y + dy * u),
-                   (x + dx * 0.5 * u, y + dy * u + 0.25 * u)], fill=green)
-    # arms: black, wrapped round the stalk
-    d.ellipse((cx - 2.9 * u, base - 5.6 * u, cx + 0.2 * u, base - 3.4 * u), fill=black)
-    d.ellipse((cx - 0.4 * u, base - 4.6 * u, cx + 1.6 * u, base - 3.0 * u), fill=black)            # left paw on stalk
-    d.ellipse((cx + 1.2 * u, base - 6.4 * u, cx + 3.3 * u, base - 4.4 * u), fill=black)
-    d.ellipse((cx + 0.6 * u, base - 6.9 * u, cx + 2.4 * u, base - 5.4 * u), fill=black)            # right paw higher up
+    u = s / 5.4
     # head
-    hx, hy, hr = cx - 0.3 * u, base - 7.6 * u, 2.5 * u
+    hx, hy, hr = cx, cy, 2.5 * u
     for ex in (-1, 1):                                                                              # ears
         d.ellipse((hx + ex * 1.75 * u - 0.95 * u, hy - 2.55 * u, hx + ex * 1.75 * u + 0.95 * u, hy - 0.75 * u), fill=black)
     d.ellipse((hx - hr * 1.08, hy - hr, hx + hr * 1.08, hy + hr * 0.88), fill=white)
@@ -259,14 +210,9 @@ def panda_side(im, cx, base, s):
         r = 0.2 * u if dx == 0 else 0.15 * u
         d.ellipse((x - r, y - r, x + r, y + r), fill=col)
 
-    # navy outline around the whole panda, and a soft shadow on the sand
     alpha = layer.getchannel("A").point(lambda v: 255 if v > 40 else 0)
-    outline = alpha.filter(ImageFilter.MaxFilter(int(u * 0.35) | 1))
-    shadow = Image.new("L", im.size, 0)
-    ImageDraw.Draw(shadow).ellipse((cx - 3.8 * u, base - 0.5 * u, cx + 3.8 * u, base + 0.6 * u), fill=110)
+    outline = alpha.filter(ImageFilter.MaxFilter(int(u * 0.3) | 1))
     empty = Image.new("RGBA", im.size, (0, 0, 0, 0))
-    im.alpha_composite(Image.composite(Image.new("RGBA", im.size, (90, 60, 30, 255)), empty,
-                                       shadow.filter(ImageFilter.GaussianBlur(u * 0.4))))
     im.alpha_composite(Image.composite(Image.new("RGBA", im.size, NAVY + (255,)), empty, outline))
     im.alpha_composite(layer)
 
@@ -304,22 +250,13 @@ def panda_front(w, h, back=False):
     fz_text(d, "TURKISH & DOMESTIC BAMBOO BLEND", fz_fit(F_COND_B, "TURKISH & DOMESTIC BAMBOO BLEND", W4 * 0.74, H4 * 0.03),
             W4 / 2, H4 * 0.18, NAVY)
     if not back:
-        horizon = H4 * 0.72
-        sand = (176, 132, 70)
-        d.polygon([(W4 * 0.08, horizon), (W4 * 0.3, H4 * 0.5), (W4 * 0.52, horizon)], fill=sand)            # pyramids
-        d.polygon([(W4 * 0.3, H4 * 0.5), (W4 * 0.52, horizon), (W4 * 0.38, horizon)], fill=(150, 108, 54))
-        d.polygon([(W4 * 0.5, horizon), (W4 * 0.66, H4 * 0.56), (W4 * 0.82, horizon)], fill=sand)
-        d.polygon([(W4 * 0.66, H4 * 0.56), (W4 * 0.82, horizon), (W4 * 0.72, horizon)], fill=(150, 108, 54))
-        palm(d, W4 * 0.86, horizon, H4 * 0.24, (60, 80, 40))
-        palm(d, W4 * 0.12, horizon, H4 * 0.17, (60, 80, 40))
-        d.rectangle((0, horizon, W4, H4 * 0.86), fill=(214, 178, 106))
-        panda_side(im, W4 * 0.5, H4 * 0.84, H4 * 0.5)
+        panda_face(im, W4 / 2, H4 * 0.6, W4 * 0.66)
         d = ImageDraw.Draw(im)
         d.rectangle((0, H4 * 0.88, W4, H4), fill=NAVY)
         fz_text(d, "BAMBOO FILTERS", fz_fit(F_SERIF_B, "BAMBOO FILTERS", W4 * 0.6, H4 * 0.045), W4 / 2, H4 * 0.905,
                 (240, 220, 160))
     else:
-        panda_side(im, W4 * 0.5, H4 * 0.72, H4 * 0.36)
+        panda_face(im, W4 / 2, H4 * 0.58, W4 * 0.46)
         d = ImageDraw.Draw(im)
         fz_text(d, "Choosy pandas choose Pandamonium", fz_fit(F_SERIF_B, "Choosy pandas choose Pandamonium", W4 * 0.84,
                 H4 * 0.035), W4 / 2, H4 * 0.78, NAVY)

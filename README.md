@@ -62,8 +62,8 @@ Messages show players by their `/nick` (display name); commands take usernames.
 - **Fancy packs**, five silly fantasy brands. 20 per pack:
   - **Dragon Puff** (`dragon_puff`): in the style of fancy Chinese packaging. Lacquer red and gold foil, a coiled
     dragon chasing a pearl, 龙烟. "Breathes fire so you don't have to." Cork tip, gold band.
-  - **Pandamonium** (`pandamonium`): classic tan desert-animal pack, a chubby panda in a little tiara sitting in
-    front of pyramids and palm trees, munching bamboo. "Turkish & domestic bamboo blend", "Bamboo filters".
+  - **Pandamonium** (`pandamonium`): classic tan desert-animal style pack with a panda face logo: the panda wears
+    a little gold tiara and munches a bamboo leaf. "Turkish & domestic bamboo blend", "Bamboo filters".
   - **Kung Puff** (`kung_puff`): white menthol pack with a big teal swoosh. "Menthol kick", 100s.
   - **Lucky Stroke** (`lucky_stroke`): white pack with a red-and-navy bullseye roundel. "It's toasty."
   - **Holy Smokes** (`holy_smokes`): red pack with a gold crest given angel wings and a halo, "In fumo confidimus",
