@@ -89,7 +89,7 @@ public record Brand(String id, String packName, String cigaretteName, String tag
 
     // ---- cigars: 5 per box, last longer (smoking.cigar-length-multiplier), same controls
     public static final Brand DETECTIVE_RESERVE = new Brand("detective_reserve", "Detective Reserve Cigar Box",
-            "Detective Reserve Cigar", "Hand rolled · Elementary.", TextColor.color(0xD8B060), 5, SmokeStyle.CIGAR, true);
+            "Detective Reserve Cigar", "\u201cDa bestest\u201d \u2014 Bolumbo", TextColor.color(0xD8B060), 5, SmokeStyle.CIGAR, true);
 
     public static final Map<String, Brand> ALL = new LinkedHashMap<>();
 

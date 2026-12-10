@@ -153,7 +153,9 @@ def lid_inside(w, h):
     glass = cg_glass_mask((W3, H3), cx - H3 * 0.035, H3 * 0.585, H3 * 0.075, 2.4 * s, handle=1.1)
     gold = Image.new("RGBA", (W3, H3), BAND_LO + (255,))
     im.paste(gold, (0, 0), glass)
-    cg_text(d, "HAND ROLLED  ·  ELEMENTARY", f2, cx, H3 * 0.735, (110, 60, 30))
+    fq = ImageFont.truetype("/usr/share/fonts/truetype/liberation/LiberationSerif-BoldItalic.ttf", int(H3 * 0.085))
+    cg_text(d, "\u201cDa bestest\u201d", fq, cx, H3 * 0.675, (110, 60, 30))
+    cg_text(d, "\u2014 Bolumbo", f2, cx + W3 * 0.06, H3 * 0.76, (110, 60, 30))
     return im.resize((w, h), Image.LANCZOS)
 
 
