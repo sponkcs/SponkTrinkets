@@ -248,7 +248,7 @@ MODELS[f"{CG_ID}_pack"] = {"texture_size": [512, 512], "textures": CG_BOX_TEX, "
 # columns 2 units (32 px) wide: wrapper, cap, band, ash, ember, foot, char, head-end
 CG_COLS = ["wrapper", "cap", "band", "ash", "ember", "foot", "char", "end"]
 CGC = {n: i * 2 for i, n in enumerate(CG_COLS)}
-CIGAR_THICK, BAND_THICK, CAP_THICK = 1.6, 1.75, 1.35
+CIGAR_THICK, BAND_THICK, CAP_THICK = 1.6, 1.6, 1.35     # band flush with the wrapper
 CAP, HEAD, BAND = 0.45, 1.3, 1.0
 BODY = 11.9 - CAP - HEAD - BAND
 
@@ -331,7 +331,7 @@ def cigar_elements(body, tip, bottom):
     y += CAP
     els.append(cseg(y, y + HEAD, "wrapper", CIGAR_THICK, down="end"))
     y += HEAD
-    els.append(cseg(y, y + BAND, "band", BAND_THICK, up="band", down="band", band_uv=True))
+    els.append(cseg(y, y + BAND, "band", BAND_THICK, band_uv=True))
     y += BAND
     if tip == "unlit":
         els.append(cseg(y, y + body, "wrapper", CIGAR_THICK, up="foot"))
@@ -371,7 +371,7 @@ def lying_cigar(z):
     x = BX0 + 0.75
     out = []
     for length, mat, thick, band in ((CAP, "cap", LT - 0.2, False), (HEAD, "wrapper", LT, False),
-                                     (BAND, "band", LT + 0.12, True), (11.4 - CAP - HEAD - BAND, "wrapper", LT, False)):
+                                     (BAND, "band", LT, True), (11.4 - CAP - HEAD - BAND, "wrapper", LT, False)):
         k = CGC[mat]
         h = thick / 2
         v = [0, length] if band else [2, 2 + length]
