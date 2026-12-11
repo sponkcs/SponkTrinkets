@@ -126,9 +126,8 @@ final class SmokeFx {
         }
         if (dragSeconds < 1.5) return;
         Vector fwd = dir.clone().normalize();
-        Vector side = fwd.clone().crossProduct(UP);
-        if (side.lengthSquared() < 1.0E-4) side = new Vector(1, 0, 0);
-        side.normalize();
+        Vector cross = fwd.clone().crossProduct(UP);
+        final Vector side = (cross.lengthSquared() < 1.0E-4 ? new Vector(1, 0, 0) : cross).normalize();
         Vector up = side.clone().crossProduct(fwd).normalize();
         org.bukkit.plugin.Plugin plugin = org.bukkit.plugin.java.JavaPlugin.getProvidingPlugin(SmokeFx.class);
         for (int wave = 0; wave < 6; wave++) {
