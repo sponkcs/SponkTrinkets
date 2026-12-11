@@ -17,8 +17,9 @@ public record Brand(String id, String packName, String cigaretteName, String tag
     /** How a brand's smoke looks. COLOURFUL = pastel rainbow smoke and sparkles (unused for now);
      *  CLOUDY = puffy white cloud particles, and every exhale blows a little cloud that hangs in the air;
      *  CHAOS = pink and light blue smoke that shifts between the two;
-     *  CIGAR = thick, slow, blue-grey cigar smoke. */
-    public enum SmokeStyle { NORMAL, COLOURFUL, CLOUDY, CHAOS, CIGAR }
+     *  CIGAR = thick, slow, blue-grey cigar smoke;
+     *  PIPE = soft round puffs of warm grey pipe smoke from the bowl. */
+    public enum SmokeStyle { NORMAL, COLOURFUL, CLOUDY, CHAOS, CIGAR, PIPE }
 
     public Brand(String id, String packName, String cigaretteName, String tagline, TextColor color, int defaultPackSize) {
         this(id, packName, cigaretteName, tagline, color, defaultPackSize, SmokeStyle.NORMAL, false);

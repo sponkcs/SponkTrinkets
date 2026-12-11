@@ -86,6 +86,7 @@ public final class SmokingListener implements Listener {
             return;
         }
         if (kind == TrinketItems.Kind.CIGARETTE && items.isLit(stack)) return;   // smoking: SmokeTask handles it
+        if (kind == TrinketItems.Kind.PIPE && items.isPipeLit(stack)) return;    // puffing: SmokeTask handles it
         deny(event);
 
         int now = Bukkit.getCurrentTick();
@@ -97,6 +98,7 @@ public final class SmokingListener implements Listener {
             case PACK -> togglePack(player, stack, hand);
             case CIGARETTE -> lightCigarette(player, stack, hand);
             case LIGHTER -> toggleLighter(player, stack, hand);
+            case PIPE -> lightPipe(player, stack, hand);
             case BUTT -> { }
         }
     }
@@ -141,6 +143,24 @@ public final class SmokingListener implements Listener {
         lightHeld(player, stack, hand);
     }
 
+    private void lightPipe(Player player, ItemStack pipe, EquipmentSlot hand) {
+        if (!hasLighter(player.getInventory())) {
+            player.sendActionBar(Component.text("You need a lighter to light it.", NamedTextColor.GRAY));
+            return;
+        }
+        lightPipeHeld(player, pipe, hand);
+    }
+
+    private void lightPipeHeld(Player holder, ItemStack pipe, EquipmentSlot hand) {
+        items.lightPipe(pipe);
+        holder.getInventory().setItem(hand, pipe);
+        Location tip = SmokeFx.handTip(holder, hand);
+        holder.getWorld().playSound(tip, Sound.ITEM_FLINTANDSTEEL_USE, SoundCategory.PLAYERS, 0.6f, 1.2f);
+        holder.getWorld().playSound(tip, Sound.BLOCK_FIRE_AMBIENT, SoundCategory.PLAYERS, 0.3f, 1.6f);
+        holder.getWorld().spawnParticle(Particle.SMALL_FLAME, tip, 4, 0.03, 0.02, 0.03, 0.004);
+        holder.getWorld().spawnParticle(Particle.SMOKE, tip.clone().add(0, 0.05, 0), 3, 0.02, 0.02, 0.02, 0.01);
+    }
+
     /** Lights one cigarette from the stack in the given hand; the rest go back in the inventory. */
     private void lightHeld(Player holder, ItemStack stack, EquipmentSlot hand) {
         PlayerInventory inv = holder.getInventory();
@@ -169,13 +189,14 @@ public final class SmokingListener implements Listener {
         Player player = event.getPlayer();
         ItemStack source = player.getInventory().getItemInMainHand();
         boolean withLighter = items.isLighter(source);
-        boolean withCigarette = items.isLit(source);
+        boolean withCigarette = items.isSmokeable(source);
         if (!withLighter && !withCigarette) return;
 
-        // the cigarette they're holding: main hand first, then off hand
+        // the cigarette (or pipe) they're holding: main hand first, then off hand
         EquipmentSlot hand = null;
         for (EquipmentSlot h : new EquipmentSlot[]{EquipmentSlot.HAND, EquipmentSlot.OFF_HAND}) {
-            if (items.kind(target.getInventory().getItem(h)) == TrinketItems.Kind.CIGARETTE) {
+            TrinketItems.Kind k = items.kind(target.getInventory().getItem(h));
+            if (k == TrinketItems.Kind.CIGARETTE || k == TrinketItems.Kind.PIPE) {
                 hand = h;
                 break;
             }
@@ -184,9 +205,11 @@ public final class SmokingListener implements Listener {
         event.setCancelled(true);
 
         ItemStack cig = target.getInventory().getItem(hand);
-        if (items.isLit(cig)) {
+        boolean pipe = items.isPipe(cig);
+        String what = pipe ? "pipe" : "cigarette";
+        if (items.isSmokeable(cig)) {
             player.sendActionBar(Component.text().color(NamedTextColor.GRAY)
-                    .append(target.displayName()).append(Component.text("'s cigarette is already lit.")).build());
+                    .append(target.displayName()).append(Component.text("'s " + what + " is already lit.")).build());
             return;
         }
         if (withLighter && !items.isLighterLit(source)) {
@@ -195,16 +218,17 @@ public final class SmokingListener implements Listener {
                     : "Strike your lighter first (left-click).", NamedTextColor.GRAY));
             return;
         }
-        lightHeld(target, cig, hand);
+        if (pipe) lightPipeHeld(target, cig, hand);
+        else lightHeld(target, cig, hand);
         if (withCigarette) {
             // touching tips: a little ember flare off the giver's cigarette too
             player.getWorld().spawnParticle(Particle.SMALL_FLAME, SmokeFx.handTip(player, EquipmentSlot.HAND), 2, 0.02, 0.02, 0.02, 0.003);
         }
         // displayName() = the player's /nick (Essentials and most nickname plugins set it), else their username
         player.sendActionBar(Component.text().color(NamedTextColor.GOLD)
-                .append(Component.text("You lit ")).append(target.displayName()).append(Component.text("'s cigarette.")).build());
+                .append(Component.text("You lit ")).append(target.displayName()).append(Component.text("'s " + what + ".")).build());
         target.sendActionBar(Component.text().color(NamedTextColor.GOLD)
-                .append(player.displayName()).append(Component.text(" lit your cigarette.")).build());
+                .append(player.displayName()).append(Component.text(" lit your " + what + ".")).build());
     }
 
     private boolean hasLighter(PlayerInventory inv) {

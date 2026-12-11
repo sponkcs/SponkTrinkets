@@ -65,7 +65,26 @@ public final class TrinketItems {
         }
     }
 
-    public enum Kind { PACK, CIGARETTE, BUTT, LIGHTER }
+    /** Pipes. id = give id and model prefix (models <id> and <id>_lit). Reusable: they go out, never burn down. */
+    public enum PipeVariant {
+        SHIRE("shire_pipe", "Shire Pipe", 0xE08A3C, "A long-stemmed pipe for long afternoons."),
+        CHERRY("cherry_pipe", "Cherrywood Pipe", 0xB0303A, "Classic bent cherrywood. Smooth and dependable.");
+
+        public final String id;
+        public final String displayName;
+        public final TextColor color;
+        public final String flavor;
+        PipeVariant(String id, String displayName, int rgb, String flavor) {
+            this.id = id; this.displayName = displayName; this.color = TextColor.color(rgb); this.flavor = flavor;
+        }
+
+        public static PipeVariant byId(String id) {
+            for (PipeVariant v : values()) if (v.id.equals(id)) return v;
+            return null;
+        }
+    }
+
+    public enum Kind { PACK, CIGARETTE, BUTT, LIGHTER, PIPE }
 
     public enum LighterState {
         CLOSED("_closed"), OPEN("_open"), LIT("_lit");
@@ -83,6 +102,8 @@ public final class TrinketItems {
     private final NamespacedKey uidKey;
     private final NamespacedKey lighterStateKey;
     private final NamespacedKey variantKey;
+    private final NamespacedKey pipeKey;
+    private final NamespacedKey litUntilKey;
 
     public TrinketItems(SponkTrinkets plugin) {
         this.plugin = plugin;
@@ -95,6 +116,8 @@ public final class TrinketItems {
         this.uidKey = new NamespacedKey(plugin, "uid");
         this.lighterStateKey = new NamespacedKey(plugin, "lighter_state");
         this.variantKey = new NamespacedKey(plugin, "lighter_variant");
+        this.pipeKey = new NamespacedKey(plugin, "pipe_variant");
+        this.litUntilKey = new NamespacedKey(plugin, "lit_until");
     }
 
     // ------------------------------------------------------------------ builders
@@ -152,6 +175,20 @@ public final class TrinketItems {
         return stack;
     }
 
+    public ItemStack pipe(PipeVariant variant) {
+        ItemStack stack = new ItemStack(BASE);
+        stack.editMeta(meta -> {
+            tag(meta, Kind.PIPE, null);
+            meta.setMaxStackSize(1);
+            PersistentDataContainer pdc = meta.getPersistentDataContainer();
+            pdc.set(pipeKey, PersistentDataType.STRING, variant.name());
+            pdc.set(litKey, PersistentDataType.BOOLEAN, false);
+            pdc.set(uidKey, PersistentDataType.STRING, UUID.randomUUID().toString());
+        });
+        refreshPipe(stack);
+        return stack;
+    }
+
     // ------------------------------------------------------------------ reading
 
     public Kind kind(ItemStack stack) {
@@ -186,9 +223,38 @@ public final class TrinketItems {
         return stack.getItemMeta().getPersistentDataContainer().getOrDefault(openKey, PersistentDataType.BOOLEAN, false);
     }
 
+    /** A lit cigarette or cigar (burns down). Pipes are separate: see {@link #isPipeLit}. */
     public boolean isLit(ItemStack stack) {
         return kind(stack) == Kind.CIGARETTE && stack.getItemMeta().getPersistentDataContainer()
                 .getOrDefault(litKey, PersistentDataType.BOOLEAN, false);
+    }
+
+    public boolean isPipe(ItemStack stack) {
+        return kind(stack) == Kind.PIPE;
+    }
+
+    public boolean isPipeLit(ItemStack stack) {
+        return isPipe(stack) && stack.getItemMeta().getPersistentDataContainer()
+                .getOrDefault(litKey, PersistentDataType.BOOLEAN, false);
+    }
+
+    /** Anything that can be drawn on right now: a lit cigarette / cigar or a lit pipe. */
+    public boolean isSmokeable(ItemStack stack) {
+        return isLit(stack) || isPipeLit(stack);
+    }
+
+    /** When a lit pipe goes out (epoch millis); 0 if it isn't lit. */
+    public long pipeLitUntil(ItemStack stack) {
+        return stack.getItemMeta().getPersistentDataContainer().getOrDefault(litUntilKey, PersistentDataType.LONG, 0L);
+    }
+
+    public PipeVariant pipeVariant(ItemStack stack) {
+        String raw = stack.getItemMeta().getPersistentDataContainer().get(pipeKey, PersistentDataType.STRING);
+        try {
+            return raw == null ? PipeVariant.CHERRY : PipeVariant.valueOf(raw);
+        } catch (IllegalArgumentException e) {
+            return PipeVariant.CHERRY;
+        }
     }
 
     public double burn(ItemStack stack) {
@@ -273,6 +339,32 @@ public final class TrinketItems {
         return cigarette;
     }
 
+    /** Lights a pipe for the configured time (smoking.pipe-lit-minutes). Puffed with the same raise-to-face as cigarettes. */
+    public void lightPipe(ItemStack pipe) {
+        long until = System.currentTimeMillis() + (long) (plugin.settings().pipeLitMinutes() * 60_000);
+        pipe.editMeta(meta -> {
+            meta.getPersistentDataContainer().set(litKey, PersistentDataType.BOOLEAN, true);
+            meta.getPersistentDataContainer().set(litUntilKey, PersistentDataType.LONG, until);
+        });
+        pipe.setData(DataComponentTypes.CONSUMABLE, Consumable.consumable()
+                .consumeSeconds(100_000f)
+                .animation(ItemUseAnimation.SPYGLASS)
+                .sound(Key.key("minecraft", "intentionally_empty"))
+                .hasConsumeParticles(false)
+                .build());
+        refreshPipe(pipe);
+    }
+
+    /** The pipe has gone out: back to unlit, ready to be lit again. */
+    public void putOutPipe(ItemStack pipe) {
+        pipe.editMeta(meta -> {
+            meta.getPersistentDataContainer().set(litKey, PersistentDataType.BOOLEAN, false);
+            meta.getPersistentDataContainer().remove(litUntilKey);
+        });
+        pipe.unsetData(DataComponentTypes.CONSUMABLE);
+        refreshPipe(pipe);
+    }
+
     public void setLighterState(ItemStack lighter, LighterState state) {
         lighter.editMeta(meta -> meta.getPersistentDataContainer().set(lighterStateKey, PersistentDataType.STRING, state.name()));
         refreshLighter(lighter);
@@ -337,6 +429,29 @@ public final class TrinketItems {
             }
             meta.lore(lore);
         });
+    }
+
+    private void refreshPipe(ItemStack stack) {
+        PipeVariant variant = pipeVariant(stack);
+        boolean lit = isPipeLit(stack);
+        stack.editMeta(meta -> {
+            meta.setItemModel(model(variant.id + (lit ? "_lit" : "")));
+            meta.itemName(lit ? Component.text(variant.displayName + " (Lit)", NamedTextColor.GOLD)
+                    : Component.text(variant.displayName, variant.color));
+            List<Component> lore = new ArrayList<>();
+            lore.add(Component.text(variant.flavor, NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, true));
+            if (lit) {
+                lore.add(line("Hold right-click to take a puff.", NamedTextColor.DARK_GRAY));
+                lore.add(line("Stays lit for " + minutes(plugin.settings().pipeLitMinutes()) + ".", NamedTextColor.DARK_GRAY));
+            } else {
+                lore.add(line("Right-click to light (needs a lighter).", NamedTextColor.DARK_GRAY));
+            }
+            meta.lore(lore);
+        });
+    }
+
+    private static String minutes(double m) {
+        return m == Math.rint(m) ? (long) m + (m == 1 ? " minute" : " minutes") : m + " minutes";
     }
 
     private void refreshLighter(ItemStack stack) {

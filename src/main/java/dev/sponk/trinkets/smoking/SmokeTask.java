@@ -62,7 +62,7 @@ public final class SmokeTask extends BukkitRunnable implements Listener {
 
         for (Player p : Bukkit.getOnlinePlayers()) {
             Drag drag = drags.get(p.getUniqueId());
-            boolean drawing = p.hasActiveItem() && items.isLit(p.getActiveItem());
+            boolean drawing = p.hasActiveItem() && items.isSmokeable(p.getActiveItem());
 
             if (drawing) {
                 if (drag == null) {
@@ -74,6 +74,14 @@ public final class SmokeTask extends BukkitRunnable implements Listener {
                 if (drag.ticks % 4 == 0) SmokeFx.ember(p, style(p.getActiveItem()));
 
                 ItemStack held = p.getInventory().getItem(drag.hand);
+                if (items.isPipeLit(held)) {
+                    if (drag.seconds() >= s.maxDragSeconds()) {
+                        p.clearActiveItem();
+                        finish(p, drag);
+                        drags.remove(p.getUniqueId());
+                    }
+                    continue;
+                }
                 double burnedIfStopped = items.isLit(held) ? items.burn(held) + pendingFor(held) + drag.seconds() : 0;
                 if (drag.seconds() >= s.maxDragSeconds() || (items.isLit(held) && burnedIfStopped >= items.totalBurn(held))) {
                     p.clearActiveItem();
@@ -94,12 +102,22 @@ public final class SmokeTask extends BukkitRunnable implements Listener {
             }
         }
 
+        if (tick % 20 == 0) {
+            for (Player p : Bukkit.getOnlinePlayers()) pipesGoOut(p);
+        }
+
         drags.keySet().removeIf(id -> Bukkit.getPlayer(id) == null);
     }
 
     /** End of a drag: exhale and shrink the cigarette. */
     private void finish(Player p, Drag drag) {
         ItemStack held = p.getInventory().getItem(drag.hand);
+        if (items.isPipeLit(held)) {
+            SmokeFx.exhale(p, drag.seconds(), Brand.SmokeStyle.PIPE);
+            int cooldown = plugin.settings().dragCooldownTicks();
+            if (cooldown > 0) p.setCooldown(TrinketItems.BASE, cooldown);
+            return;
+        }
         if (!items.isLit(held)) return;
         SmokeFx.exhale(p, drag.seconds(), style(held));
         burn(p, drag.hand, held, drag.seconds());
@@ -111,9 +129,29 @@ public final class SmokeTask extends BukkitRunnable implements Listener {
     private void smoulder(Player p, Settings s) {
         for (EquipmentSlot hand : new EquipmentSlot[]{EquipmentSlot.HAND, EquipmentSlot.OFF_HAND}) {
             ItemStack held = p.getInventory().getItem(hand);
+            if (items.isPipeLit(held)) {
+                SmokeFx.idleWisp(p, hand, Brand.SmokeStyle.PIPE);
+                continue;
+            }
             if (!items.isLit(held)) continue;
             SmokeFx.idleWisp(p, hand, style(held));
             if (s.idleBurnPerSecond() > 0) burn(p, hand, held, s.idleBurnPerSecond());
+        }
+    }
+
+    /** Lit pipes anywhere in the inventory go out once their time is up (time keeps running while offline). */
+    private void pipesGoOut(Player p) {
+        long now = System.currentTimeMillis();
+        PlayerInventory inv = p.getInventory();
+        for (int i = 0; i < inv.getSize(); i++) {
+            ItemStack s = inv.getItem(i);
+            if (!items.isPipeLit(s) || items.pipeLitUntil(s) > now) continue;
+            if (p.hasActiveItem() && s.equals(p.getActiveItem())) p.clearActiveItem();
+            items.putOutPipe(s);
+            inv.setItem(i, s);
+            p.getWorld().playSound(p.getLocation(), Sound.BLOCK_FIRE_EXTINGUISH, SoundCategory.PLAYERS, 0.15f, 1.8f);
+            p.sendActionBar(net.kyori.adventure.text.Component.text("Your " + items.pipeVariant(s).displayName
+                    + " has gone out. Right-click to light it again.", net.kyori.adventure.text.format.NamedTextColor.GRAY));
         }
     }
 

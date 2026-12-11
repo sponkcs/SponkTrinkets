@@ -25,6 +25,8 @@ final class SmokeFx {
 
     private static final Color CIGAR_SMOKE = Color.fromRGB(150, 160, 175);
     private static final Color CIGAR_SMOKE_LIGHT = Color.fromRGB(196, 202, 212);
+    private static final Color PIPE_SMOKE = Color.fromRGB(176, 170, 162);
+    private static final Color PIPE_SMOKE_LIGHT = Color.fromRGB(214, 208, 198);
     private static final Color CHAOS_PINK = Color.fromRGB(255, 120, 196);
     private static final Color CHAOS_BLUE = Color.fromRGB(140, 206, 255);
 
@@ -107,10 +109,59 @@ final class SmokeFx {
         }
     }
 
+    /**
+     * Pipe exhale: a soft, warm-grey puff. After a longer puff (1.5 s or more) you also blow a smoke ring that
+     * drifts forward and widens for about a second.
+     */
+    private static void pipePuff(Player p, Location mouth, Vector dir, double dragSeconds) {
+        World w = p.getWorld();
+        ThreadLocalRandom r = ThreadLocalRandom.current();
+        int puffs = 5 + (int) Math.round(dragSeconds * 5);
+        for (int i = 0; i < puffs; i++) {
+            double d = 0.12 + r.nextDouble() * (0.35 + dragSeconds * 0.15);
+            Location at = mouth.clone().add(dir.clone().multiply(d))
+                    .add(r.nextGaussian() * 0.05 * d * 3, r.nextGaussian() * 0.03 + d * 0.12, r.nextGaussian() * 0.05 * d * 3);
+            w.spawnParticle(Particle.DUST, at, 1, 0.02, 0.02, 0.02, 0,
+                    new Particle.DustOptions(r.nextBoolean() ? PIPE_SMOKE : PIPE_SMOKE_LIGHT, 1.0f + r.nextFloat() * 1.0f));
+        }
+        if (dragSeconds < 1.5) return;
+        Vector fwd = dir.clone().normalize();
+        Vector side = fwd.clone().crossProduct(UP);
+        if (side.lengthSquared() < 1.0E-4) side = new Vector(1, 0, 0);
+        side.normalize();
+        Vector up = side.clone().crossProduct(fwd).normalize();
+        org.bukkit.plugin.Plugin plugin = org.bukkit.plugin.java.JavaPlugin.getProvidingPlugin(SmokeFx.class);
+        for (int wave = 0; wave < 6; wave++) {
+            final int fw = wave;
+            Runnable ring = () -> {
+                if (!p.isValid()) return;
+                double radius = 0.12 + fw * 0.035;
+                Location c = mouth.clone().add(fwd.clone().multiply(0.45 + fw * 0.16)).add(0, fw * 0.02, 0);
+                int n = 16;
+                for (int i = 0; i < n; i++) {
+                    double a = i * Math.PI * 2 / n;
+                    Location at = c.clone().add(side.clone().multiply(Math.cos(a) * radius)).add(up.clone().multiply(Math.sin(a) * radius));
+                    w.spawnParticle(Particle.DUST, at, 1, 0, 0, 0, 0,
+                            new Particle.DustOptions(PIPE_SMOKE_LIGHT, Math.max(0.4f, 0.9f - fw * 0.08f)));
+                }
+            };
+            if (wave == 0) ring.run();
+            else org.bukkit.Bukkit.getScheduler().runTaskLater(plugin, ring, wave * 3L);
+        }
+    }
+
     /** Glowing ember and a wisp, while drawing. */
     static void ember(Player p, SmokeStyle style) {
         Location tip = raisedTip(p);
         World w = p.getWorld();
+        if (style == SmokeStyle.PIPE) {
+            // the bowl glows as you puff, and a curl of smoke rises from it
+            w.spawnParticle(Particle.DUST, tip, 2, 0.03, 0.01, 0.03, 0, EMBER);
+            if (ThreadLocalRandom.current().nextInt(4) == 0) w.spawnParticle(Particle.SMALL_FLAME, tip, 1, 0.01, 0.0, 0.01, 0.002);
+            w.spawnParticle(Particle.DUST, tip.clone().add(0, 0.08, 0), 1, 0.02, 0.03, 0.02, 0,
+                    new Particle.DustOptions(PIPE_SMOKE_LIGHT, 0.7f));
+            return;
+        }
         if (style == SmokeStyle.CHAOS) {
             w.spawnParticle(Particle.DUST_COLOR_TRANSITION, tip, 2, 0.02, 0.02, 0.02, 0, chaos(0.6f));
             return;
@@ -143,6 +194,14 @@ final class SmokeFx {
         }
         if (style == SmokeStyle.CLOUDY) {
             p.getWorld().spawnParticle(Particle.CLOUD, tip.clone().add(0, 0.06, 0), 0, 0, 1, 0, 0.01);
+            return;
+        }
+        if (style == SmokeStyle.PIPE) {
+            p.getWorld().spawnParticle(Particle.DUST, tip.clone().add(0, 0.1, 0), 1, 0.01, 0.04, 0.01, 0,
+                    new Particle.DustOptions(PIPE_SMOKE_LIGHT, 0.8f));
+            if (ThreadLocalRandom.current().nextInt(3) == 0) {
+                p.getWorld().spawnParticle(Particle.SMOKE, tip.clone().add(0, 0.05, 0), 1, 0.01, 0.0, 0.01, 0.003);
+            }
             return;
         }
         if (style == SmokeStyle.CIGAR) {
@@ -196,6 +255,10 @@ final class SmokeFx {
             }
             w.spawnParticle(Particle.END_ROD, mouth.clone().add(dir.clone().multiply(0.4)), 2 + (int) dragSeconds,
                     0.15, 0.1, 0.15, 0.01);
+            return;
+        }
+        if (style == SmokeStyle.PIPE) {
+            pipePuff(p, mouth, dir, dragSeconds);
             return;
         }
         if (style == SmokeStyle.CIGAR) {

@@ -38,7 +38,8 @@ re-run.
     /sponktrinkets pack [player]                       resend the resource pack (op)
 
 Item ids: `flip_lighter`, `flip_lighter_purple`, the mythic lighters (`flip_lighter_inferno`, `flip_lighter_frostbite`,
-`flip_lighter_voidheart`, `flip_lighter_soulfire`, `flip_lighter_stormcaller`), and for each brand: `<brand>_pack`, `<brand>_cigarette`, `<brand>_butt`
+`flip_lighter_voidheart`, `flip_lighter_soulfire`, `flip_lighter_stormcaller`), the pipes (`shire_pipe`, `cherry_pipe`),
+and for each brand: `<brand>_pack`, `<brand>_cigarette`, `<brand>_butt`
 (cigars: `<brand>_box`, `<brand>_cigar`, `<brand>_butt`, e.g. `detective_reserve_box`).
 Messages show players by their `/nick` (display name); commands take usernames.
 
@@ -102,6 +103,18 @@ smoke. It gets shorter at 75 / 50 / 25 % and ends as a butt. A lit cigarette tha
 You can also light someone else's cigarette: right-click them with a lit lighter or your own lit cigarette.
 
 Settings under `smoking:` in `config.yml`.
+
+## Pipes
+- **Shire Pipe** (`shire_pipe`): a long-stemmed pipe in one-piece polished orange wood, with a small round bowl and
+  a stem that rises gently to the mouthpiece.
+- **Cherrywood Pipe** (`cherry_pipe`): a classic bent pipe with a deep red cherrywood bowl and shank and a black stem.
+
+![pipes](docs/pipes.png)
+
+Right-click to light (needs a lighter somewhere in your inventory, nothing else). Hold right-click to puff, then let
+go to blow out a soft puff of smoke; puff for 1.5 seconds or more and you also blow a smoke ring. A lit pipe never
+burns down: it stays lit for `smoking.pipe-lit-minutes` (default 5, real time, also while you're offline), then goes
+out and can be lit again. You can light someone else's pipe the same way as a cigarette.
 
 ## Flip lighters
 Steel (`flip_lighter`) and purple (`flip_lighter_purple`, #522659). Both work the same:

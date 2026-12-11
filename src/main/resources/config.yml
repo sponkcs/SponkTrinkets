@@ -11,6 +11,8 @@ smoking:
   idle-burn-per-second: 0.1
   # Cigars last this many times longer than cigarettes (same drags, same idle burn).
   cigar-length-multiplier: 5.0
+  # Pipes never burn down: once lit they stay lit this long (real time, also while offline), then need relighting.
+  pipe-lit-minutes: 5.0
 
 lighter:
   # Light level (0-15) around a player holding a lit lighter. 0 turns the moving light off.
@@ -36,6 +38,6 @@ resource-pack:
   # Public link to sponktrinkets-resourcepack.zip. The default is the copy committed to the GitHub repo.
   url: "https://raw.githubusercontent.com/sponkcs/SponkTrinkets/main/resourcepack/sponktrinkets-resourcepack.zip"
   # 40-character sha1 of that zip (tools/make_pack.py prints it). Must match the zip at the url.
-  sha1: "70d8754185010d2c2bb1e6dd8d1adcac5a9ea7f0"
+  sha1: "ce21701ac88b75294631c78f2935c87b518611ad"
   # true = players who decline the pack are kicked.
   required: false
