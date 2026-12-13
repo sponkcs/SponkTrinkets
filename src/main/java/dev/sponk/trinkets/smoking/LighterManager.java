@@ -4,6 +4,8 @@ import dev.sponk.trinkets.SponkTrinkets;
 import dev.sponk.trinkets.items.TrinketItems;
 import dev.sponk.trinkets.items.TrinketItems.LighterState;
 import org.bukkit.Bukkit;
+import org.bukkit.Chunk;
+import org.bukkit.NamespacedKey;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
@@ -15,12 +17,19 @@ import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.Levelled;
 import org.bukkit.block.data.Waterlogged;
 import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.world.ChunkLoadEvent;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.scheduler.BukkitRunnable;
 
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.UUID;
@@ -28,24 +37,32 @@ import java.util.UUID;
 /**
  * Everything the flip lighter does over time:
  * - tricks: see {@link LighterTricks} (a floating copy of the lighter flies around the player)
- * - the moving light: a fake (client-side) light block at the player's head while the flame is on.
- *   Nothing is placed in the world, so nothing is left behind after a crash.
+ * - the moving light: a light block at the player's head while the flame is on.
+ *   lighter.server-light: true  = a real light block in the world (everyone sees it, mobs don't spawn in it).
+ *     Only air or still water is ever replaced, and it is put back as soon as the light moves on. Each placed
+ *     light is also noted in the chunk's own data, so one left behind by a crash is removed when the chunk loads.
+ *   lighter.server-light: false = a fake light only players' clients see; nothing is placed in the world.
  * - flame particles, and putting the flame out when the lighter leaves the player's hands
  */
-public final class LighterManager extends BukkitRunnable {
+public final class LighterManager extends BukkitRunnable implements Listener {
 
     private static final double VIEW_RANGE_SQ = 64 * 64;
 
     private final SponkTrinkets plugin;
     private final TrinketItems items;
     private final LighterTricks tricks;
-    private final Map<UUID, Location> lights = new HashMap<>();
+    /** A light we put somewhere: where, and whether it's a real block (true) or only sent to clients (false). */
+    private record Light(Location loc, boolean real) { }
+
+    private final Map<UUID, Light> lights = new HashMap<>();
+    private final NamespacedKey chunkKey;
     private long tick;
 
     public LighterManager(SponkTrinkets plugin) {
         this.plugin = plugin;
         this.items = plugin.items();
         this.tricks = new LighterTricks(plugin);
+        this.chunkKey = new NamespacedKey(plugin, "lighter_lights");
     }
 
     // ------------------------------------------------------------------ tricks
@@ -103,9 +120,9 @@ public final class LighterManager extends BukkitRunnable {
                 removeLight(p);
             }
         }
-        Iterator<Map.Entry<UUID, Location>> it = lights.entrySet().iterator();
+        Iterator<Map.Entry<UUID, Light>> it = lights.entrySet().iterator();
         while (it.hasNext()) {
-            Map.Entry<UUID, Location> e = it.next();
+            Map.Entry<UUID, Light> e = it.next();
             if (Bukkit.getPlayer(e.getKey()) == null) {
                 revert(e.getValue());
                 it.remove();
@@ -141,23 +158,53 @@ public final class LighterManager extends BukkitRunnable {
 
     private void updateLight(Player p, boolean refresh) {
         int level = plugin.settings().lighterLightLevel();
-        if (level <= 0) return;
-        Location target = lightSpot(p);
-        Location current = lights.get(p.getUniqueId());
+        boolean real = plugin.settings().serverLight();
+        Light current = lights.get(p.getUniqueId());
+        if (level <= 0) {
+            if (current != null) removeLight(p);
+            return;
+        }
+        Location target = current != null && current.real() == real && stillOurs(current) && nearby(p, current.loc())
+                ? keepOrMove(p, current.loc()) : lightSpot(p);
         if (target == null) {
             if (current != null) removeLight(p);
             return;
         }
-        boolean moved = current == null || !sameBlock(current, target);
+        boolean moved = current == null || current.real() != real || !sameBlock(current.loc(), target);
         if (moved && current != null) revert(current);
-        if (moved || refresh) {
+        if (real) {
+            if (moved) {
+                place(target, level);
+                lights.put(p.getUniqueId(), new Light(target, true));
+            }
+        } else if (moved || refresh) {
             send(target, lightData(target.getBlock(), level));
-            lights.put(p.getUniqueId(), target);
+            lights.put(p.getUniqueId(), new Light(target, false));
         }
     }
 
+    /** The light stays where it is while the player's head (or feet) is still in that block. */
+    private static Location keepOrMove(Player p, Location current) {
+        Block head = p.getEyeLocation().getBlock();
+        Block feet = p.getLocation().getBlock();
+        if (sameBlock(head.getLocation(), current)) return current;
+        if (canHoldLight(head)) return head.getLocation();
+        if (sameBlock(feet.getLocation(), current)) return current;
+        if (canHoldLight(feet)) return feet.getLocation();
+        return null;
+    }
+
+    private static boolean nearby(Player p, Location loc) {
+        return loc.getWorld() == p.getWorld() && loc.distanceSquared(p.getLocation()) < 9;
+    }
+
+    /** A real light is still ours if nobody replaced it (e.g. built a block there). */
+    private static boolean stillOurs(Light l) {
+        return !l.real() || (l.loc().isChunkLoaded() && l.loc().getBlock().getType() == Material.LIGHT);
+    }
+
     public void removeLight(Player p) {
-        Location old = lights.remove(p.getUniqueId());
+        Light old = lights.remove(p.getUniqueId());
         if (old != null) revert(old);
     }
 
@@ -190,9 +237,81 @@ public final class LighterManager extends BukkitRunnable {
         }
     }
 
-    private static void revert(Location loc) {
-        if (loc.getWorld() == null || !loc.isChunkLoaded()) return;
-        send(loc, loc.getBlock().getBlockData());
+    private void revert(Light l) {
+        Location loc = l.loc();
+        if (loc.getWorld() == null || !loc.isChunkLoaded()) return;     // a real one is cleaned up when the chunk loads
+        if (l.real()) {
+            Block b = loc.getBlock();
+            if (b.getType() == Material.LIGHT) b.setBlockData(original(b.getBlockData()), false);
+            forget(loc);
+        } else {
+            send(loc, loc.getBlock().getBlockData());
+        }
+    }
+
+    /** What a light block of ours goes back to: still water if it was waterlogged, otherwise air. */
+    private static BlockData original(BlockData light) {
+        return light instanceof Waterlogged w && w.isWaterlogged()
+                ? Material.WATER.createBlockData() : Material.AIR.createBlockData();
+    }
+
+    private void place(Location loc, int level) {
+        Block b = loc.getBlock();
+        b.setBlockData(lightData(b, level), false);                      // no physics: observers and redstone don't notice
+        remember(loc);
+    }
+
+    // ------------------------------------------------------------------ crash safety: placed lights noted per chunk
+
+    private static String pos(Location l) {
+        return l.getBlockX() + " " + l.getBlockY() + " " + l.getBlockZ();
+    }
+
+    private Set<String> noted(Chunk c) {
+        String raw = c.getPersistentDataContainer().get(chunkKey, PersistentDataType.STRING);
+        Set<String> out = new HashSet<>();
+        if (raw != null && !raw.isEmpty()) out.addAll(Arrays.asList(raw.split(";")));
+        return out;
+    }
+
+    private void save(Chunk c, Set<String> set) {
+        if (set.isEmpty()) c.getPersistentDataContainer().remove(chunkKey);
+        else c.getPersistentDataContainer().set(chunkKey, PersistentDataType.STRING, String.join(";", set));
+    }
+
+    private void remember(Location loc) {
+        Chunk c = loc.getChunk();
+        Set<String> set = noted(c);
+        if (set.add(pos(loc))) save(c, set);
+    }
+
+    private void forget(Location loc) {
+        Chunk c = loc.getChunk();
+        Set<String> set = noted(c);
+        if (set.remove(pos(loc))) save(c, set);
+    }
+
+    /** A chunk with lights noted that nobody is holding any more (server crashed or was killed): take them out. */
+    @EventHandler
+    public void onChunkLoad(ChunkLoadEvent event) {
+        Chunk c = event.getChunk();
+        if (!c.getPersistentDataContainer().has(chunkKey)) return;
+        Set<String> keep = new HashSet<>();
+        for (Light l : lights.values()) {
+            if (l.real() && l.loc().getWorld() == c.getWorld()
+                    && l.loc().getBlockX() >> 4 == c.getX() && l.loc().getBlockZ() >> 4 == c.getZ()) keep.add(pos(l.loc()));
+        }
+        Set<String> set = noted(c);
+        for (String s : set) {
+            if (keep.contains(s)) continue;
+            String[] xyz = s.split(" ");
+            if (xyz.length != 3) continue;
+            try {
+                Block b = c.getWorld().getBlockAt(Integer.parseInt(xyz[0]), Integer.parseInt(xyz[1]), Integer.parseInt(xyz[2]));
+                if (b.getType() == Material.LIGHT) b.setBlockData(original(b.getBlockData()), false);
+            } catch (NumberFormatException ignored) { }
+        }
+        save(c, keep);
     }
 
     private static boolean sameBlock(Location a, Location b) {
@@ -202,7 +321,7 @@ public final class LighterManager extends BukkitRunnable {
 
     /** Shutdown: put back every real block and every lighter model. */
     public void shutdown() {
-        lights.values().forEach(LighterManager::revert);
+        lights.values().forEach(this::revert);
         lights.clear();
         tricks.cancelAll(Bukkit.getOnlinePlayers());
     }

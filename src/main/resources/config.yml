@@ -17,6 +17,10 @@ smoking:
 lighter:
   # Light level (0-15) around a player holding a lit lighter. 0 turns the moving light off.
   light-level: 12
+  # true: a real light block in the world that everyone sees (and mobs can't spawn in). Only air or still water
+  #       is replaced, and it's put back as soon as the light moves; leftovers from a crash clean themselves up.
+  # false: a fake light that only players' clients see; nothing is placed in the world.
+  server-light: true
   # Speed of the lighter tricks (F). 1.0 = normal, 2.0 = twice as fast, 0.5 = half speed.
   trick-speed: 1.0
 

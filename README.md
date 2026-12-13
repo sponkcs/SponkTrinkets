@@ -121,7 +121,9 @@ Steel (`flip_lighter`) and purple (`flip_lighter_purple`, #522659). Both work th
 
 - Right-click: open / close the lid (closing puts the flame out).
 - Left-click while open: flame on / off. While lit it lights up the area around you and the light follows you
-  (a client-side light block, so nothing is placed in the world).
+  (a real light block that everyone sees and mobs can't spawn in; only air or still water is replaced, it's put
+  back as soon as you move, and any left behind by a crash are removed when the chunk loads. Set
+  `lighter.server-light: false` for the old client-only light that places nothing in the world).
 - Swap-hand key (F): a random trick (never the same twice in a row): **high toss** (flips end over end above your
   head), **orbit** (circles you at chest height), **around the back** (behind you and over your head), **roll**
   (up your arm, across your shoulders, down the other arm). The lighter leaves your hand and a floating copy of it
