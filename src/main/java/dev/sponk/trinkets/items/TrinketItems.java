@@ -153,7 +153,7 @@ public final class TrinketItems {
             meta.setMaxStackSize(64);
             meta.setItemModel(model(brand.id() + "_butt"));
             meta.itemName(Component.text(brand.cigaretteName() + " Butt", NamedTextColor.GRAY));
-            meta.lore(List.of(line("Smoked to the filter.", NamedTextColor.DARK_GRAY)));
+            meta.lore(List.of(line(brand.cigar() ? "Smoked down to the band." : "Smoked to the filter.", NamedTextColor.DARK_GRAY)));
         });
         return stack;
     }

@@ -110,7 +110,7 @@ public final class SponkTrinketsCommand implements TabExecutor {
                         return true;
                     }
                 }
-                giveCopies(target, proto, amount);
+                giveCopies(target, () -> create(id), amount);
                 sender.sendMessage(Component.text().color(NamedTextColor.GREEN)
                         .append(Component.text("Gave " + amount + " x " + id + " to "))
                         .append(target.displayName()).build());
@@ -156,10 +156,11 @@ public final class SponkTrinketsCommand implements TabExecutor {
     }
 
     /** Packs don't stack, so hand them out one by one; other items go in normal stacks. */
-    private static void giveCopies(Player target, ItemStack proto, int amount) {
-        int max = Math.max(1, proto.getMaxStackSize());
+    /** Each stack is made fresh, so lighters and pipes given in bulk each get their own id. */
+    private static void giveCopies(Player target, java.util.function.Supplier<ItemStack> make, int amount) {
         while (amount > 0) {
-            ItemStack stack = proto.clone();
+            ItemStack stack = make.get();
+            int max = Math.max(1, stack.getMaxStackSize());
             int n = Math.min(max, amount);
             stack.setAmount(n);
             amount -= n;

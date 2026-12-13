@@ -224,6 +224,7 @@ public final class SmokeTask extends BukkitRunnable implements Listener {
     }
 
     private Brand.SmokeStyle style(ItemStack cigarette) {
+        if (items.isPipe(cigarette)) return Brand.SmokeStyle.PIPE;
         Brand brand = items.brand(cigarette);
         return brand == null ? Brand.SmokeStyle.NORMAL : brand.smoke();
     }

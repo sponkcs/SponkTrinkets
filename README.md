@@ -100,7 +100,7 @@ Right-click to light: needs a lighter somewhere in your inventory. Unlit cigaret
 ones don't stack. Hold right-click to take a drag (raised to the face, ember glows), let go to exhale a cloud of
 smoke. It gets shorter at 75 / 50 / 25 % and ends as a butt. A lit cigarette that's just held smoulders slowly.
 
-You can also light someone else's cigarette: right-click them with a lit lighter or your own lit cigarette.
+You can also light someone else's cigarette: right-click them with a lit lighter or your own lit cigarette, cigar or pipe.
 
 Settings under `smoking:` in `config.yml`.
 

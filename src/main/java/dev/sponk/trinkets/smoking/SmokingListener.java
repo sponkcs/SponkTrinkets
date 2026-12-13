@@ -206,7 +206,8 @@ public final class SmokingListener implements Listener {
 
         ItemStack cig = target.getInventory().getItem(hand);
         boolean pipe = items.isPipe(cig);
-        String what = pipe ? "pipe" : "cigarette";
+        Brand cigBrand = items.brand(cig);
+        String what = pipe ? "pipe" : cigBrand != null && cigBrand.cigar() ? "cigar" : "cigarette";
         if (items.isSmokeable(cig)) {
             player.sendActionBar(Component.text().color(NamedTextColor.GRAY)
                     .append(target.displayName()).append(Component.text("'s " + what + " is already lit.")).build());
