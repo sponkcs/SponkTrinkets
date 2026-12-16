@@ -189,7 +189,8 @@ public final class SmokingListener implements Listener {
         Player player = event.getPlayer();
         ItemStack source = player.getInventory().getItemInMainHand();
         boolean withLighter = items.isLighter(source);
-        boolean withCigarette = items.isSmokeable(source);
+        Brand sourceBrand = items.brand(source);
+        boolean withCigarette = items.isSmokeable(source) && (sourceBrand == null || !sourceBrand.vape());   // a vape has no ember
         if (!withLighter && !withCigarette) return;
 
         // the cigarette (or pipe) they're holding: main hand first, then off hand
