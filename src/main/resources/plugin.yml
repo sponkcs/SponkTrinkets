@@ -8,14 +8,14 @@ author: Sponk
 commands:
   sponktrinkets:
     description: SponkTrinkets commands.
-    usage: /sponktrinkets <help|list|give|reload|pack>
+    usage: /sponktrinkets <help|menu|list|give|reload|pack>
 
 permissions:
   sponktrinkets.use:
     description: Use /sponktrinkets help and list.
     default: true
   sponktrinkets.admin:
-    description: Give items and reload the config.
+    description: Give items, open the item menu and reload the config.
     default: op
     children:
       sponktrinkets.use: true

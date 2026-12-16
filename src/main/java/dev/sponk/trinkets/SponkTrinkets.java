@@ -45,6 +45,7 @@ public final class SponkTrinkets extends JavaPlugin implements Listener {
         getServer().getPluginManager().registerEvents(smokeTask, this);
 
         SponkTrinketsCommand command = new SponkTrinketsCommand(this);
+        getServer().getPluginManager().registerEvents(command.menu(), this);
         PluginCommand cmd = getCommand("sponktrinkets");
         if (cmd != null) {
             cmd.setExecutor(command);

@@ -21,6 +21,7 @@ import java.util.function.BiFunction;
 
 /**
  * /sponktrinkets help
+ * /sponktrinkets menu   (chest menu: Smokes and Lighters)
  * /sponktrinkets list
  * /sponktrinkets give <player> <item> [amount]
  * /sponktrinkets reload
@@ -32,9 +33,15 @@ public final class SponkTrinketsCommand implements TabExecutor {
     private static final String USE = "sponktrinkets.use";
 
     private final SponkTrinkets plugin;
+    private final TrinketMenu menu;
 
     public SponkTrinketsCommand(SponkTrinkets plugin) {
         this.plugin = plugin;
+        this.menu = new TrinketMenu(plugin, this);
+    }
+
+    public TrinketMenu menu() {
+        return menu;
     }
 
     /** Item ids for /sponktrinkets give, e.g. darkvale_classic_pack. Amount is passed in. */
@@ -61,7 +68,8 @@ public final class SponkTrinketsCommand implements TabExecutor {
         return ids;
     }
 
-    private ItemStack create(String id) {
+    /** A fresh item for a give id (see {@link #itemIds()}), or null if unknown. */
+    public ItemStack create(String id) {
         TrinketItems.LighterVariant variant = TrinketItems.LighterVariant.byId(id);
         if (variant != null) return plugin.items().lighter(variant);
         TrinketItems.PipeVariant pipe = TrinketItems.PipeVariant.byId(id);
@@ -79,6 +87,14 @@ public final class SponkTrinketsCommand implements TabExecutor {
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, String @NotNull [] args) {
         String sub = args.length == 0 ? "help" : args[0].toLowerCase(Locale.ROOT);
         switch (sub) {
+            case "menu" -> {
+                if (!check(sender, ADMIN)) return true;
+                if (!(sender instanceof Player player)) {
+                    sender.sendMessage(Component.text("Only players can open the menu.", NamedTextColor.RED));
+                    return true;
+                }
+                menu.open(player);
+            }
             case "list" -> {
                 if (!check(sender, USE)) return true;
                 sender.sendMessage(Component.text("SponkTrinkets items:", NamedTextColor.GOLD));
@@ -143,6 +159,8 @@ public final class SponkTrinketsCommand implements TabExecutor {
                 sender.sendMessage(Component.text(" /sponktrinkets list", NamedTextColor.YELLOW)
                         .append(Component.text(" - list all items", NamedTextColor.GRAY)));
                 if (sender.hasPermission(ADMIN)) {
+                    sender.sendMessage(Component.text(" /sponktrinkets menu", NamedTextColor.YELLOW)
+                            .append(Component.text(" - pick items from a menu (Smokes, Lighters)", NamedTextColor.GRAY)));
                     sender.sendMessage(Component.text(" /sponktrinkets give <player> <item> [amount]", NamedTextColor.YELLOW)
                             .append(Component.text(" - give an item", NamedTextColor.GRAY)));
                     sender.sendMessage(Component.text(" /sponktrinkets reload", NamedTextColor.YELLOW)
@@ -182,6 +200,7 @@ public final class SponkTrinketsCommand implements TabExecutor {
             options.add("help");
             options.add("list");
             if (sender.hasPermission(ADMIN)) {
+                options.add("menu");
                 options.add("give");
                 options.add("reload");
                 options.add("pack");

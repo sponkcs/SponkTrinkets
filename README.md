@@ -32,10 +32,14 @@ person, third person, the inventory and item frames is the `*_DISPLAY` tables: c
 re-run.
 
 ## Commands
+    /sponktrinkets menu                                chest menu with Smokes and Lighters (op)
     /sponktrinkets list                                list every item id
     /sponktrinkets give <player> <item> [amount]       give an item (op; player = username)
     /sponktrinkets reload                              reload config.yml (op)
     /sponktrinkets pack [player]                       resend the resource pack (op)
+
+The menu is a normal chest (no custom textures). **Smokes** has every cigarette pack and its cigarette, the cigar
+box and cigar, and the pipes; **Lighters** has every lighter. Click takes one, shift-click takes a full stack.
 
 Item ids: `flip_lighter`, `flip_lighter_purple`, the mythic lighters (`flip_lighter_inferno`, `flip_lighter_frostbite`,
 `flip_lighter_voidheart`, `flip_lighter_soulfire`, `flip_lighter_stormcaller`), the pipes (`shire_pipe`, `cherry_pipe`),
