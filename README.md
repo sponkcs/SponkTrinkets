@@ -44,7 +44,8 @@ box and cigar, and the pipes; **Lighters** has every lighter. Click takes one, s
 Item ids: `flip_lighter`, `flip_lighter_purple`, the mythic lighters (`flip_lighter_inferno`, `flip_lighter_frostbite`,
 `flip_lighter_voidheart`, `flip_lighter_soulfire`, `flip_lighter_stormcaller`), the pipes (`shire_pipe`, `cherry_pipe`),
 and for each brand: `<brand>_pack`, `<brand>_cigarette`, `<brand>_butt`
-(cigars: `<brand>_box`, `<brand>_cigar`, `<brand>_butt`, e.g. `detective_reserve_box`).
+(cigars: `<brand>_box`, `<brand>_cigar`, `<brand>_butt`, e.g. `detective_reserve_box`;
+Dork Bars: `<flavour>_bar` and `<flavour>_dead`, e.g. `dork_arcane_dragon_bar`).
 Messages show players by their `/nick` (display name); commands take usernames.
 
 ## Brands
@@ -107,6 +108,19 @@ smoke. It gets shorter at 75 / 50 / 25 % and ends as a butt. A lit cigarette tha
 You can also light someone else's cigarette: right-click them with a lit lighter or your own lit cigarette, cigar or pipe.
 
 Settings under `smoking:` in `config.yml`.
+
+## Dork Bars
+Disposable vapes with a big curved-look screen across the top, a glossy two-tone shell and **DORK** running down
+the side. 7 flavours: Arcane Dragon (`dork_arcane_dragon`), Vineyard Grape (`dork_vineyard_grape`), Cherry Surprise
+(`dork_cherry_surprise`), Lacka Lingonberry (`dork_lacka_lingonberry`), Melon Mash (`dork_melon_mash`), Hastey Mint
+(`dork_hastey_mint`) and Lung Wrecker 5000 (`dork_lung_wrecker_5000`).
+
+![Dork Bars](docs/dork_bars.png)
+
+No lighter needed: hold right-click to take a hit, let go to blow a big cloud tinted with the flavour's colour.
+The screen's battery and juice go down 100 / 75 / 50 / 25 %, then it's a dead Dork Bar. One lasts
+`smoking.vape-length-multiplier` (default 10) times as long as a cigarette, and it doesn't run down while you just
+hold it.
 
 ## Pipes
 - **Shire Pipe** (`shire_pipe`): a long-stemmed pipe in one-piece polished orange wood, with a small round bowl and

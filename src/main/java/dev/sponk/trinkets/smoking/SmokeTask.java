@@ -119,7 +119,9 @@ public final class SmokeTask extends BukkitRunnable implements Listener {
             return;
         }
         if (!items.isLit(held)) return;
-        SmokeFx.exhale(p, drag.seconds(), style(held));
+        Brand heldBrand = items.brand(held);
+        if (heldBrand != null && heldBrand.vape()) SmokeFx.vapeCloud(p, drag.seconds(), heldBrand.color().value());
+        else SmokeFx.exhale(p, drag.seconds(), style(held));
         burn(p, drag.hand, held, drag.seconds());
         int cooldown = plugin.settings().dragCooldownTicks();
         if (cooldown > 0) p.setCooldown(TrinketItems.BASE, cooldown);
@@ -134,6 +136,8 @@ public final class SmokeTask extends BukkitRunnable implements Listener {
                 continue;
             }
             if (!items.isLit(held)) continue;
+            Brand heldBrand = items.brand(held);
+            if (heldBrand != null && heldBrand.vape()) continue;          // a Dork Bar does nothing until you hit it
             SmokeFx.idleWisp(p, hand, style(held));
             if (s.idleBurnPerSecond() > 0) burn(p, hand, held, s.idleBurnPerSecond());
         }

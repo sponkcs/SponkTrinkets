@@ -142,6 +142,10 @@ public final class TrinketItems {
             meta.getPersistentDataContainer().set(litKey, PersistentDataType.BOOLEAN, false);
             meta.getPersistentDataContainer().set(burnKey, PersistentDataType.DOUBLE, 0.0);
         });
+        if (brand.vape()) {          // a Dork Bar is ready to use straight away: no lighter
+            light(stack);
+            return stack;
+        }
         refreshCigarette(stack);
         return stack;
     }
@@ -152,8 +156,10 @@ public final class TrinketItems {
             tag(meta, Kind.BUTT, brand);
             meta.setMaxStackSize(64);
             meta.setItemModel(model(brand.id() + "_butt"));
-            meta.itemName(Component.text(brand.cigaretteName() + " Butt", NamedTextColor.GRAY));
-            meta.lore(List.of(line(brand.cigar() ? "Smoked down to the band." : "Smoked to the filter.", NamedTextColor.DARK_GRAY)));
+            meta.itemName(Component.text(brand.vape() ? "Dead " + brand.cigaretteName() : brand.cigaretteName() + " Butt",
+                    NamedTextColor.GRAY));
+            meta.lore(List.of(line(brand.vape() ? "Out of juice." : brand.cigar() ? "Smoked down to the band." : "Smoked to the filter.",
+                    NamedTextColor.DARK_GRAY)));
         });
         return stack;
     }
@@ -265,7 +271,9 @@ public final class TrinketItems {
     public double totalBurn(ItemStack cigarette) {
         Brand brand = brand(cigarette);
         double total = plugin.settings().totalDrawSeconds();
-        return brand != null && brand.cigar() ? total * plugin.settings().cigarLengthMultiplier() : total;
+        if (brand == null) return total;
+        if (brand.vape()) return total * plugin.settings().vapeLengthMultiplier();
+        return brand.cigar() ? total * plugin.settings().cigarLengthMultiplier() : total;
     }
 
     public LighterState lighterState(ItemStack stack) {
@@ -414,6 +422,15 @@ public final class TrinketItems {
         else if (fraction < 0.75) modelName = "_cigarette_50";
         else modelName = "_cigarette_25";
 
+        if (brand.vape()) {
+            stack.editMeta(meta -> {
+                meta.setItemModel(model(brand.id() + modelName));
+                meta.itemName(Component.text(brand.cigaretteName(), brand.color()));
+                meta.lore(List.of(line(brand.tagline(), NamedTextColor.GRAY), bar(1.0 - fraction),
+                        line("Hold right-click to take a hit.", NamedTextColor.DARK_GRAY)));
+            });
+            return;
+        }
         stack.editMeta(meta -> {
             meta.setItemModel(model(brand.id() + modelName));
             meta.itemName(lit

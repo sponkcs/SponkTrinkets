@@ -74,7 +74,7 @@ public final class TrinketMenu implements Listener {
         h.inventory = inv;
         fill(inv);
         inv.setItem(SMOKES_SLOT, icon(plugin.items().pack(Brand.DARKVALE_CLASSIC, 20), "Smokes", NamedTextColor.GOLD,
-                "Cigarettes, cigars and pipes"));
+                "Cigarettes, cigars, pipes and Dork Bars"));
         inv.setItem(LIGHTERS_SLOT, icon(plugin.items().lighter(TrinketItems.LighterVariant.STEEL), "Lighters",
                 NamedTextColor.GOLD, "Flip lighters, plain and mythic"));
         return inv;
@@ -83,10 +83,12 @@ public final class TrinketMenu implements Listener {
     private Inventory smokes() {
         List<String> ids = new ArrayList<>();
         for (Brand brand : Brand.ALL.values()) {
+            if (brand.vape()) continue;
             ids.add(brand.id() + (brand.cigar() ? "_box" : "_pack"));
             ids.add(brand.id() + (brand.cigar() ? "_cigar" : "_cigarette"));
         }
         for (TrinketItems.PipeVariant v : TrinketItems.PipeVariant.values()) ids.add(v.id);
+        for (Brand brand : Brand.ALL.values()) if (brand.vape()) ids.add(brand.id() + "_bar");
         return category(Page.SMOKES, "SponkTrinkets · Smokes", ids);
     }
 

@@ -512,6 +512,7 @@ exec((HERE / "brickton.py").read_text())
 exec((HERE / "fancy.py").read_text())
 exec((HERE / "cigars.py").read_text())
 exec((HERE / "pipes.py").read_text())
+exec((HERE / "dorkbars.py").read_text())
 
 for old in list(MOD.glob("*.json")) + list(ITEMS.glob("*.json")):
     old.unlink()
@@ -550,4 +551,5 @@ if "--no-preview" not in sys.argv:
     subprocess.run([sys.executable, str(HERE / "preview_fancy.py"), str(RP), str(root / "docs" / "fancy_packs.png")], check=True)
     subprocess.run([sys.executable, str(HERE / "preview_cigars.py"), str(RP), str(root / "docs" / "detective_reserve.png")], check=True)
     subprocess.run([sys.executable, str(HERE / "preview_pipes.py"), str(RP), str(root / "docs" / "pipes.png")], check=True)
+    subprocess.run([sys.executable, str(HERE / "preview_dorkbars.py"), str(RP), str(root / "docs" / "dork_bars.png")], check=True)
     # the tricks GIF takes a couple of minutes: python3 tools/preview_tricks.py <pack dir> docs/lighter_tricks.gif

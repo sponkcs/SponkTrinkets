@@ -18,8 +18,9 @@ public record Brand(String id, String packName, String cigaretteName, String tag
      *  CLOUDY = puffy white cloud particles, and every exhale blows a little cloud that hangs in the air;
      *  CHAOS = pink and light blue smoke that shifts between the two;
      *  CIGAR = thick, slow, blue-grey cigar smoke;
-     *  PIPE = soft round puffs of warm grey pipe smoke from the bowl. */
-    public enum SmokeStyle { NORMAL, COLOURFUL, CLOUDY, CHAOS, CIGAR, PIPE }
+     *  PIPE = soft round puffs of warm grey pipe smoke from the bowl;
+     *  VAPE = Dork Bars: big white clouds tinted with the flavour's colour. */
+    public enum SmokeStyle { NORMAL, COLOURFUL, CLOUDY, CHAOS, CIGAR, PIPE, VAPE }
 
     public Brand(String id, String packName, String cigaretteName, String tagline, TextColor color, int defaultPackSize) {
         this(id, packName, cigaretteName, tagline, color, defaultPackSize, SmokeStyle.NORMAL, false);
@@ -28,6 +29,16 @@ public record Brand(String id, String packName, String cigaretteName, String tag
     public Brand(String id, String packName, String cigaretteName, String tagline, TextColor color, int defaultPackSize,
                  SmokeStyle smoke) {
         this(id, packName, cigaretteName, tagline, color, defaultPackSize, smoke, false);
+    }
+
+    /** Dork Bars (disposable vapes): no pack, no lighter, never "lit"; they run out of juice instead of burning down. */
+    public boolean vape() {
+        return smoke == SmokeStyle.VAPE;
+    }
+
+    /** What one of these is called in messages. */
+    public String itemWord() {
+        return vape() ? "Dork Bar" : cigar ? "cigar" : "cigarette";
     }
 
     /** "box" for cigars, "pack" for cigarettes. */
@@ -92,6 +103,20 @@ public record Brand(String id, String packName, String cigaretteName, String tag
     public static final Brand DETECTIVE_RESERVE = new Brand("detective_reserve", "Detective Reserve Cigar Box",
             "Detective Reserve Cigar", "\u201cDa bestest\u201d \u2014 Bolumbo", TextColor.color(0xD8B060), 5, SmokeStyle.CIGAR, true);
 
+    // ---- Dork Bars: disposable vapes, 7 flavours. Hold right-click to take a hit; no lighter needed.
+    private static Brand dork(String flavour, String tagline, int rgb) {
+        String id = "dork_" + flavour.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9]+", "_").replaceAll("_+$", "");
+        return new Brand(id, "", flavour + " Dork Bar", tagline, TextColor.color(rgb), 1, SmokeStyle.VAPE, false);
+    }
+
+    public static final Brand DORK_ARCANE_DRAGON = dork("Arcane Dragon", "Dragonfruit with a hint of sorcery", 0xA45CFF);
+    public static final Brand DORK_VINEYARD_GRAPE = dork("Vineyard Grape", "Deep purple grape, straight off the vine", 0x5B2A86);
+    public static final Brand DORK_CHERRY_SURPRISE = dork("Cherry Surprise", "The surprise is more cherry", 0xE0213F);
+    public static final Brand DORK_LACKA_LINGONBERRY = dork("Lacka Lingonberry", "Tart little forest berries", 0xFF4F7B);
+    public static final Brand DORK_MELON_MASH = dork("Melon Mash", "Watermelon and honeydew, mashed together", 0x5ED46A);
+    public static final Brand DORK_HASTEY_MINT = dork("Hastey Mint", "Icy mint in a hurry", 0x6FF0D8);
+    public static final Brand DORK_LUNG_WRECKER = dork("Lung Wrecker 5000", "Not recommended by anyone", 0x7CFF2E);
+
     public static final Map<String, Brand> ALL = new LinkedHashMap<>();
 
     static {
@@ -106,6 +131,8 @@ public record Brand(String id, String packName, String cigaretteName, String tag
         ALL.put(HOLY_SMOKES.id(), HOLY_SMOKES);
         ALL.put(CHAOS.id(), CHAOS);
         ALL.put(DETECTIVE_RESERVE.id(), DETECTIVE_RESERVE);
+        for (Brand b : new Brand[]{DORK_ARCANE_DRAGON, DORK_VINEYARD_GRAPE, DORK_CHERRY_SURPRISE, DORK_LACKA_LINGONBERRY,
+                DORK_MELON_MASH, DORK_HASTEY_MINT, DORK_LUNG_WRECKER}) ALL.put(b.id(), b);
     }
 
     public static Brand byId(String id) {

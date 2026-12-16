@@ -149,10 +149,44 @@ final class SmokeFx {
         }
     }
 
+    /**
+     * Dork Bar exhale: a big, dense white cloud with a tint of the flavour's colour that rolls forward, spreads and
+     * hangs in the air for a moment. Longer hits make bigger clouds.
+     */
+    static void vapeCloud(Player p, double dragSeconds, int rgb) {
+        Location mouth = mouth(p);
+        Vector dir = p.getEyeLocation().getDirection();
+        World w = p.getWorld();
+        ThreadLocalRandom r = ThreadLocalRandom.current();
+        Color tint = Color.fromRGB(rgb);
+        Color pale = Color.fromRGB((tint.getRed() + 255 * 2) / 3, (tint.getGreen() + 255 * 2) / 3, (tint.getBlue() + 255 * 2) / 3);
+        int puffs = 10 + (int) Math.round(dragSeconds * 10);
+        for (int i = 0; i < puffs; i++) {
+            double d = 0.2 + r.nextDouble() * (0.6 + dragSeconds * 0.3);
+            Location at = mouth.clone().add(dir.clone().multiply(d))
+                    .add(r.nextGaussian() * 0.09 * d * 3, r.nextGaussian() * 0.05 + d * 0.08, r.nextGaussian() * 0.09 * d * 3);
+            Color c = r.nextInt(4) == 0 ? pale : Color.fromRGB(236 + r.nextInt(20), 236 + r.nextInt(20), 240 + r.nextInt(16));
+            w.spawnParticle(Particle.DUST, at, 1, 0.03, 0.03, 0.03, 0, new Particle.DustOptions(c, 1.6f + r.nextFloat() * 1.6f));
+        }
+        org.bukkit.plugin.Plugin plugin = org.bukkit.plugin.java.JavaPlugin.getProvidingPlugin(SmokeFx.class);
+        for (int wave = 1; wave <= 3; wave++) {
+            final int fw = wave;
+            org.bukkit.Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                if (!p.isValid()) return;
+                Location c = mouth.clone().add(dir.clone().multiply(0.8 + fw * 0.25 + dragSeconds * 0.2)).add(0, fw * 0.05, 0);
+                for (int i = 0; i < 4 + (int) (dragSeconds * 2); i++) {
+                    w.spawnParticle(Particle.DUST, c.clone().add(r.nextGaussian() * 0.25, r.nextGaussian() * 0.12, r.nextGaussian() * 0.25),
+                            1, 0.05, 0.05, 0.05, 0, new Particle.DustOptions(i % 3 == 0 ? pale : Color.WHITE, 2.2f - fw * 0.35f));
+                }
+            }, wave * 4L);
+        }
+    }
+
     /** Glowing ember and a wisp, while drawing. */
     static void ember(Player p, SmokeStyle style) {
         Location tip = raisedTip(p);
         World w = p.getWorld();
+        if (style == SmokeStyle.VAPE) return;                    // no ember: it's a vape
         if (style == SmokeStyle.PIPE) {
             // the bowl glows as you puff, and a curl of smoke rises from it
             w.spawnParticle(Particle.DUST, tip, 2, 0.03, 0.01, 0.03, 0, EMBER);
