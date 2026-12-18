@@ -98,6 +98,17 @@ public final class SmokeTricks {
         }
     }
 
+    /** Where the trick started and which way the player was facing. */
+    private record Frame(Player p, Location mouth, Vector look, Vector fwd, Vector side, Vector up, Palette pal) {
+        World w() {
+            return mouth.getWorld();
+        }
+
+        Location at(Location base, double f, double s, double u) {
+            return base.clone().add(look.clone().multiply(f)).add(side.clone().multiply(s)).add(up.clone().multiply(u));
+        }
+    }
+
     // ------------------------------------------------------------------ drawing
 
     private static void puff(Frame f, Location at, float size) {
