@@ -1,5 +1,7 @@
 package dev.sponk.trinkets.smoking;
 
+import org.bukkit.Color;
+import java.util.concurrent.ThreadLocalRandom;
 import dev.sponk.trinkets.SponkTrinkets;
 import dev.sponk.trinkets.Settings;
 import dev.sponk.trinkets.items.Brand;
@@ -120,8 +122,14 @@ public final class SmokeTask extends BukkitRunnable implements Listener {
         }
         if (!items.isLit(held)) return;
         Brand heldBrand = items.brand(held);
-        if (heldBrand != null && heldBrand.vape()) SmokeFx.vapeCloud(p, drag.seconds(), heldBrand.color().value());
-        else SmokeFx.exhale(p, drag.seconds(), style(held));
+        if (heldBrand != null && heldBrand.vape()) {
+            // every Dork Bar hit is a smoke trick
+            SmokeTricks.play(plugin, p, SmokeTricks.random(), trickPalette(heldBrand));
+        } else if (ThreadLocalRandom.current().nextDouble() < plugin.settings().trickChance()) {
+            SmokeTricks.play(plugin, p, SmokeTricks.random(), trickPalette(heldBrand));
+        } else {
+            SmokeFx.exhale(p, drag.seconds(), style(held));
+        }
         burn(p, drag.hand, held, drag.seconds());
         int cooldown = plugin.settings().dragCooldownTicks();
         if (cooldown > 0) p.setCooldown(TrinketItems.BASE, cooldown);
@@ -225,6 +233,22 @@ public final class SmokeTask extends BukkitRunnable implements Listener {
     public void onDrop(PlayerDropItemEvent event) {
         ItemStack stack = event.getItemDrop().getItemStack();
         if (items.isLit(stack) && pendingFor(stack) > 0) event.getItemDrop().setItemStack(flush(stack));
+    }
+
+    /** Smoke-trick colours: the brand's own smoke, or for a Dork Bar white with a tint of the flavour. */
+    private static SmokeTricks.Palette trickPalette(Brand brand) {
+        Brand.SmokeStyle style = brand == null ? Brand.SmokeStyle.NORMAL : brand.smoke();
+        return switch (style) {
+            case VAPE -> {
+                Color t = Color.fromRGB(brand.color().value());
+                yield SmokeTricks.Palette.of(Color.fromRGB(245, 245, 250),
+                        Color.fromRGB((t.getRed() + 255) / 2, (t.getGreen() + 255) / 2, (t.getBlue() + 255) / 2));
+            }
+            case CHAOS -> new SmokeTricks.Palette(Color.fromRGB(255, 120, 196), Color.fromRGB(140, 206, 255), true);
+            case CLOUDY -> SmokeTricks.Palette.of(Color.fromRGB(250, 250, 252), Color.fromRGB(230, 234, 240));
+            case CIGAR -> SmokeTricks.Palette.of(Color.fromRGB(150, 160, 175), Color.fromRGB(196, 202, 212));
+            default -> SmokeTricks.Palette.of(Color.fromRGB(214, 214, 218), Color.fromRGB(180, 180, 186));
+        };
     }
 
     private Brand.SmokeStyle style(ItemStack cigarette) {

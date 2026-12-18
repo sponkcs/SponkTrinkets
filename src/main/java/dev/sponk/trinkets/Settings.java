@@ -17,6 +17,7 @@ public record Settings(
         boolean serverLight,
         double cigarLengthMultiplier,
         double vapeLengthMultiplier,
+        double trickChance,
         double pipeLitMinutes
 ) {
     public static Settings load(FileConfiguration c) {
@@ -35,6 +36,7 @@ public record Settings(
                 c.getBoolean("lighter.server-light", true),
                 Math.max(1.0, c.getDouble("smoking.cigar-length-multiplier", 5.0)),
                 Math.max(1.0, c.getDouble("smoking.vape-length-multiplier", 10.0)),
+                Math.max(0.0, Math.min(1.0, c.getDouble("smoking.trick-chance", 0.05))),
                 Math.max(0.1, c.getDouble("smoking.pipe-lit-minutes", 5.0))
         );
     }
