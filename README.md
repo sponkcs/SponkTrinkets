@@ -122,11 +122,10 @@ The screen's battery and juice go down 100 / 75 / 50 / 25 %, then it's a dead Do
 `smoking.vape-length-multiplier` (default 10) times as long as a cigarette, and it doesn't run down while you just
 hold it.
 
-## Smoke tricks
-Every Dork Bar hit is a smoke trick, and a cigarette or cigar exhale has a `smoking.trick-chance` (default 5%)
-chance of being one instead of a normal puff. A trick is a simple shape blown in smoke that puffs out in front of
-your face, drifts away and thins out (about 1.3 s). The smoker sees its name on the action bar; everyone nearby sees
-the smoke, in the brand's own smoke colours (a Dork Bar's is white tinted with its flavour).
+## Smoke tricks (built, not used yet)
+Smoke tricks are simple shapes blown in smoke that puff out in front of your face, drift away and thin out (about
+1.3 s), in the brand's own smoke colours, with the shape's name on the smoker's action bar. They're in the plugin
+(`SmokeTricks`) but nothing triggers them yet: Dork Bars and cigarettes still exhale normally.
 
 The 10 shapes: Ring, Heart, Star, Smiley, Diamond, Triangle, Moon, Spiral, Infinity and Lightning Bolt.
 

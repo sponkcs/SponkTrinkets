@@ -13,8 +13,6 @@ smoking:
   cigar-length-multiplier: 5.0
   # Dork Bars (vapes) last this many times longer than a cigarette.
   vape-length-multiplier: 10.0
-  # Chance (0.0-1.0) that a cigarette or cigar exhale is a smoke trick. Every Dork Bar hit is a trick.
-  trick-chance: 0.05
   # Pipes never burn down: once lit they stay lit this long (real time, also while offline), then need relighting.
   pipe-lit-minutes: 5.0
 

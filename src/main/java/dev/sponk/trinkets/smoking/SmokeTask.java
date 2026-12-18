@@ -122,14 +122,9 @@ public final class SmokeTask extends BukkitRunnable implements Listener {
         }
         if (!items.isLit(held)) return;
         Brand heldBrand = items.brand(held);
-        if (heldBrand != null && heldBrand.vape()) {
-            // every Dork Bar hit is a smoke trick
-            SmokeTricks.play(plugin, p, SmokeTricks.random(), trickPalette(heldBrand));
-        } else if (ThreadLocalRandom.current().nextDouble() < plugin.settings().trickChance()) {
-            SmokeTricks.play(plugin, p, SmokeTricks.random(), trickPalette(heldBrand));
-        } else {
-            SmokeFx.exhale(p, drag.seconds(), style(held));
-        }
+        // Smoke tricks (SmokeTricks.play with trickPalette) are built but not used on anything yet.
+        if (heldBrand != null && heldBrand.vape()) SmokeFx.vapeCloud(p, drag.seconds(), heldBrand.color().value());
+        else SmokeFx.exhale(p, drag.seconds(), style(held));
         burn(p, drag.hand, held, drag.seconds());
         int cooldown = plugin.settings().dragCooldownTicks();
         if (cooldown > 0) p.setCooldown(TrinketItems.BASE, cooldown);
