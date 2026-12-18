@@ -124,19 +124,13 @@ hold it.
 
 ## Smoke tricks
 Every Dork Bar hit is a smoke trick, and a cigarette or cigar exhale has a `smoking.trick-chance` (default 5%)
-chance of being one instead of a normal puff. The smoker sees the trick's name on the action bar; everyone nearby
-sees the smoke, in the brand's own smoke colours (a Dork Bar's is white tinted with its flavour). The 10 tricks:
+chance of being one instead of a normal puff. A trick is a simple shape blown in smoke that puffs out in front of
+your face, drifts away and thins out (about 1.3 s). The smoker sees its name on the action bar; everyone nearby sees
+the smoke, in the brand's own smoke colours (a Dork Bar's is white tinted with its flavour).
 
-- **O-Rings**: three rings, one after another, drifting forward and widening
-- **Ghost**: a ball of smoke pushed out of the mouth, then snapped back in
-- **French Inhale**: smoke rolls out of the mouth and curls back up into the nose
-- **Dragon**: two jets blasting out of the nostrils, down and forward
-- **Waterfall**: smoke pours out of the mouth to the floor and spreads out
-- **Tornado**: a spinning funnel standing on the ground in front of you
-- **Jellyfish**: a pulsing dome drifting forward with wavy tentacles under it
-- **Bullet**: a fast, tight jet shot straight ahead that bursts at the end
-- **Heart**: a heart traced in smoke, floating forward and up
-- **Halo**: a ring that rises over your head and settles there
+The 10 shapes: Ring, Heart, Star, Smiley, Diamond, Triangle, Moon, Spiral, Infinity and Lightning Bolt.
+
+![smoke tricks](docs/smoke_tricks.png)
 
 ## Pipes
 - **Shire Pipe** (`shire_pipe`): a long-stemmed pipe in one-piece polished orange wood, with a small round bowl and
